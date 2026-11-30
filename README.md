@@ -1,24 +1,25 @@
 # Airport Ops
 
-Airport operations console: flights, gates and stands, staff and shifts, and incidents.
+Airport operations console covering flights, gates and stands, staff and shifts, and incidents. It also has live updates, alerts, rule-based automation and AI assistance.
 
-| Layer    | Stack                                                                  |
-|----------|------------------------------------------------------------------------|
-| Frontend | React 19 (JS), Vite, React Router, TanStack Query, Tailwind CSS v4     |
-| Backend  | FastAPI, SQLAlchemy 2.0, Alembic, Pydantic v2, JWT (PyJWT + bcrypt)    |
-| Database | SQLite now (PostgreSQL later)                                          |
+| Layer    | Stack                                                                     |
+|----------|---------------------------------------------------------------------------|
+| Frontend | React 19 (JavaScript), Vite, React Router, TanStack Query, Tailwind CSS v4 |
+| Backend  | FastAPI, SQLAlchemy 2.0, Alembic, Pydantic v2, JWT auth (PyJWT, bcrypt)    |
+| Database | SQLite for local development; PostgreSQL in Docker or production          |
+| AI       | Claude (`claude-opus-5-5`) through the Anthropic Python SDK               |
 
-## Quick start
+## Running locally (SQLite)
 
-**Backend** (http://localhost:8000; API docs at http://localhost:8000/docs)
+**Backend** (http://localhost:8000; API docs at `/docs`)
 
 ```bash
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 cp .env.example .env            # then set SECRET_KEY
-alembic upgrade head            # create / migrate the database
-python -m scripts.seed          # demo data (use --reset to wipe and reseed)
+alembic upgrade head
+python -m scripts.seed          # demo data; add --reset to start over
 uvicorn app.main:app --reload
 ```
 
@@ -30,84 +31,136 @@ npm install
 npm run dev
 ```
 
-Vite proxies `/api` to `localhost:8000`, so the dev setup needs no CORS configuration.
+In development, Vite forwards `/api` requests and the WebSocket connection to the backend on port 8000.
 
-**Demo logins** (created by the seed script)
+**Demo logins**
 
 | Role     | Email                    | Password        |
 |----------|--------------------------|-----------------|
 | Admin    | `admin@airport.local`    | `admin12345`    |
 | Operator | `operator@airport.local` | `operator12345` |
 
-Operators can create and edit records. Admins can also delete records and manage users.
+**Tests:** run `cd backend && pytest`. To run the same tests on PostgreSQL, set `TEST_DATABASE_URL=postgresql+psycopg://user@host/db_name` first.
 
-**Tests:** `cd backend && pytest`
+## Running with Docker (PostgreSQL)
+
+```bash
+cp .env.example .env        # set POSTGRES_PASSWORD and SECRET_KEY
+docker compose up --build   # then open http://localhost:8080
+```
+
+Compose starts three services:
+
+- **db:** PostgreSQL 17, with its data in a named volume.
+- **api:** FastAPI. It applies database migrations every time it starts, and loads demo data when `SEED_DEMO=true`.
+- **web:** nginx. It serves the built React app and forwards `/api` requests and WebSocket connections to the api service.
 
 ## Features
 
-- **Dashboard:** live KPIs that refresh every 30 seconds: flights by status, gates in use, staff on shift, open incidents by priority, and upcoming flights.
-- **Flights:** filter by date, direction, status and free text; change a flight's status from the table.
-  - The API rejects a gate assignment if the gate is not available or is already booked.
-  - A departure holds its gate for `GATE_OCCUPANCY_MINUTES` before its time; an arrival holds it for that long after.
-  - The estimated time is used when set. Cancelled flights free their gate.
-- **Gates and stands:** cards grouped by terminal, showing status and the gate's remaining flights today.
-- **Staff and shifts:** staff directory with on-shift indicators, plus a 24-hour shift timeline. Overlapping shifts for the same person are rejected.
-- **Incidents:** sorted by priority, with tabs by status. Each incident can link to a flight, a gate and an assigned staff member.
-- **Users** (admin only): create accounts, change roles, deactivate accounts.
+- **Dashboard**
+  - Live KPIs, today's flights by status, upcoming flights and open incidents.
+  - An AI-written shift briefing.
+- **Flights**
+  - Filter and search; change a flight's status from the list.
+  - Gate assignments are checked: a gate can't be double-booked or used while it's out of service.
+- **Gates and stands:** cards grouped by terminal, each showing its status and the rest of today's flights.
+- **Staff and shifts**
+  - A 24-hour shift timeline that opens at the current time.
+  - Overlapping shifts for the same person are rejected.
+- **Incidents**
+  - Grouped by status and sorted by priority.
+  - The "Suggest with AI" button fills in the category and priority and proposes next steps.
+- **Alerts**
+  - A list of operational alerts, each of which can be acknowledged.
+  - New alerts pop up on screen in real time.
+- **Automation:** a page showing each rule, its last result, and a "Run now" button for admins.
+- **Users** (admin only): roles and account access.
+
+The interface works on phones, tablets and desktops:
+
+- A slide-out menu replaces the sidebar on smaller screens.
+- Tables become cards.
+- Forms open as bottom sheets on phones.
+
+The interface uses text labels only, with no icons or emoji.
+
+### Live updates
+
+The browser keeps a WebSocket connection open to `/api/ws`.
+
+- Whenever any database transaction commits, whether from an API call or an automation rule, the server tells every browser which data changed. Each browser then refreshes just that data.
+- New alerts are pushed the same way.
+- The page header shows the connection state.
+- If the connection drops, the browser reconnects with increasing delays and refreshes all data once it's back.
+
+### Alerts and messaging
+
+Alerts are raised in these cases:
+
+- A high or critical incident is reported.
+- A flight is set to delayed or cancelled.
+- A gate with upcoming flights is taken out of service.
+- An automation rule fires.
+
+Alerts at or above `ALERT_MIN_SEVERITY` are also sent to external channels:
+
+| Channel | How to enable                                 |
+|---------|-----------------------------------------------|
+| Log     | Always on                                     |
+| Slack   | Set `SLACK_WEBHOOK_URL`                       |
+| Email   | Set the `SMTP_*` and `ALERT_EMAIL_*` settings |
+
+To add a new channel (SMS, Teams, push), implement `send()` in `app/services/channels.py`.
+
+### Automation rules
+
+The rules run every `AUTOMATION_INTERVAL_SECONDS`. Each rule de-duplicates its alerts, so it never raises the same alert twice.
+
+| Rule                        | What it does                                                                                           |
+|-----------------------------|--------------------------------------------------------------------------------------------------------|
+| Overdue flights             | Flags flights that are past their time without moving. With `AUTO_MARK_DELAYED`, marks scheduled ones as delayed. |
+| Flights without a gate      | Warns about flights coming up soon that have no gate.                                                  |
+| Shift reminders             | Reminds about shifts starting soon.                                                                    |
+| Unassigned urgent incidents | Escalates high and critical incidents that nobody has been assigned to.                                |
+
+### AI
+
+Set `ANTHROPIC_API_KEY` on the server to enable the AI features. Without a key, they are hidden or disabled.
+
+- **Model:** `AI_MODEL`, by default `claude-opus-5-5`.
+- **Responses:** Claude returns JSON that must match a defined schema, and the server checks it.
+- **Refusals:** the server-side refusal fallback is on (`fallbacks: "default"`). If Claude declines a request, it is retried on a fallback model within the same call.
+
+The two features are:
+
+- **Incident triage:** suggests a category and priority, a summary and next steps.
+- **Shift briefing:** a summary of the current flights, gates, staffing, incidents and alerts, with risks and recommended actions.
 
 ## Project layout
 
 ```
-backend/
-  app/
-    core/        config (env settings), security (JWT, bcrypt)
-    db/          Base with naming convention, engine/session
-    models/      SQLAlchemy models + enums
-    schemas/     Pydantic request/response models
-    services/    business rules (gate conflicts, shift overlaps)
-    api/         deps (auth, db, helpers) + routes/
-    main.py
-  alembic/       migrations
-  scripts/seed.py
-  tests/
+backend/app/
+  core/        settings, JWT and password hashing
+  db/          SQLAlchemy base (naming convention), engine/session
+  models/      SQLAlchemy models and enums
+  schemas/     Pydantic request/response models
+  services/    scheduling rules, notifications, channels, automation, ai
+  realtime/    in-process broker, commit hooks, WebSocket endpoint
+  api/routes/  auth, dashboard, flights, gates, staff, incidents,
+               notifications, automation, ai
 frontend/src/
-  api/           fetch client (JWT, errors) + React Query hooks
-  auth/          AuthContext
-  components/    Layout, Modal, EntityForm (config-driven), CrudModal, Badge
-  pages/         Dashboard, Flights, Gates, Staff, Incidents, Users, Login
-  lib/           formatting, enum options
+  api/         fetch client, React Query hooks, AI hooks
+  live/        WebSocket provider (live updates and alert pop-ups)
+  components/  Layout, AlertsPanel, Toasts, Modal, EntityForm, CrudModal
+  pages/       one page per area
 ```
 
-**Adding a new resource:**
+## Scaling notes and known simplifications
 
-1. Add the model in `models/`.
-2. Add schemas in `schemas/`.
-3. Add a router in `api/routes/` and register it in `main.py`.
-4. Run `alembic revision --autogenerate -m "..."` and then `alembic upgrade head`.
-5. Build the frontend page from `useList`, `useResourceMutations` and `CrudModal`.
-
-## Moving to PostgreSQL
-
-The schema was built with this move in mind:
-
-- Enums are stored as VARCHAR values.
-- Constraints use an explicit naming convention.
-- Alembic uses batch mode only on SQLite.
-
-Steps:
-
-1. `pip install "psycopg[binary]"`
-2. In `.env`, set `DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/airport_ops`.
-3. Run `alembic upgrade head`, then optionally `python -m scripts.seed`.
-
-## Known simplifications and next steps
-
-- **Times are naive local airport time.** Before going multi-airport, switch to timezone-aware UTC (`DateTime(timezone=True)`) and convert in the UI.
-- **Login tokens:** a single access token, kept in localStorage. Later: refresh tokens or an httpOnly cookie, and rate-limited login.
-- **Lists are not paginated.** Add `limit`/`offset` once data grows.
-- **Roadmap ideas:**
-  - Real-time updates: WebSocket or SSE pushes instead of polling.
-  - Background jobs (Celery, RQ or ARQ with Redis) for automation, such as auto-flagging delays and shift reminders.
-  - Messaging: SMS, email or Slack alerts for critical incidents.
-  - AI: incident triage and summaries, delay prediction, natural-language queries.
-  - Docker Compose (api, web, postgres, redis) and CI.
+- **Run the API as a single process.**
+  - The automation runner and the WebSocket broker live inside the API process.
+  - To run several API workers, set `AUTOMATION_ENABLED=false` on all but one.
+  - Also move the broker to Redis pub/sub or PostgreSQL LISTEN/NOTIFY. The interface in `app/realtime/broker.py` is kept small to make that swap easy.
+- **Times:** all times are naive local airport time, with no time zone attached. Switch to timezone-aware UTC before supporting more than one airport.
+- **Login tokens:** the JWT is stored in localStorage. Consider refresh tokens or an httpOnly cookie, and rate-limiting the login endpoint.
+- **Lists are not paginated.** Add limit/offset parameters once the data grows.

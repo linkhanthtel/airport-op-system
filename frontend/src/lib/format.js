@@ -29,3 +29,16 @@ export function labelize(s) {
   const t = s.replaceAll('_', ' ')
   return t.charAt(0).toUpperCase() + t.slice(1)
 }
+
+export function timeAgo(iso) {
+  const d = parse(iso)
+  if (!d) return ''
+  const mins = Math.round((Date.now() - d.getTime()) / 60000)
+  if (mins < 1) return 'just now'
+  if (mins < 60) return `${mins} min ago`
+  const hrs = Math.round(mins / 60)
+  if (hrs < 24) return `${hrs} h ago`
+  return fmtDateTime(iso)
+}
+
+export const directionLabel = (d) => (d === 'arrival' ? 'ARR' : 'DEP')

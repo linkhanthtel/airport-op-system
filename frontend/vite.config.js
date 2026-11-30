@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
-    // Dev proxy: the browser calls /api on the Vite server, which forwards to FastAPI.
-    proxy: { '/api': 'http://localhost:8000' },
+    // Dev proxy: REST and the live-updates WebSocket go to FastAPI.
+    proxy: { '/api': { target: 'http://localhost:8000', ws: true } },
   },
 })

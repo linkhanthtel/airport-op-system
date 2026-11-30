@@ -22,20 +22,19 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 to-sky-900 p-4">
-      <form onSubmit={submit} className="card w-full max-w-sm space-y-4 p-8">
+    <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-slate-900 to-sky-900 p-4">
+      <form onSubmit={submit} className="card w-full max-w-sm space-y-4 p-6 sm:p-8">
         <div className="text-center">
-          <div className="text-3xl">✈</div>
-          <h1 className="mt-2 text-xl font-semibold">Airport Ops</h1>
+          <h1 className="text-xl font-semibold">Airport Ops</h1>
           <p className="text-sm text-slate-500">Sign in to the operations console</p>
         </div>
         <div>
           <label className="mb-1 block text-xs font-medium text-slate-600" htmlFor="email">Email</label>
-          <input id="email" type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+          <input id="email" type="email" autoComplete="username" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
         </div>
         <div>
           <label className="mb-1 block text-xs font-medium text-slate-600" htmlFor="password">Password</label>
-          <input id="password" type="password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <input id="password" type="password" autoComplete="current-password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </div>
         {error && <p className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
         <button className="btn-primary w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>

@@ -8,10 +8,11 @@ import GatesPage from './pages/GatesPage'
 import StaffPage from './pages/StaffPage'
 import IncidentsPage from './pages/IncidentsPage'
 import UsersPage from './pages/UsersPage'
+import AutomationPage from './pages/AutomationPage'
 
 function Protected({ children, admin = false }) {
   const { user, loading, isAdmin } = useAuth()
-  if (loading) return <div className="p-10 text-slate-500">Loading…</div>
+  if (loading) return <div className="p-6 text-slate-500 sm:p-10">Loading…</div>
   if (!user) return <Navigate to="/login" replace />
   if (admin && !isAdmin) return <Navigate to="/" replace />
   return children
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="gates" element={<GatesPage />} />
         <Route path="staff" element={<StaffPage />} />
         <Route path="incidents" element={<IncidentsPage />} />
+        <Route path="automation" element={<AutomationPage />} />
         <Route path="users" element={<Protected admin><UsersPage /></Protected>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

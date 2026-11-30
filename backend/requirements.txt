@@ -11,6 +11,3 @@ python-multipart>=0.0.18
 httpx>=0.28
 anthropic>=2.14
 psycopg[binary]>=3.2
-
-# dev / test
-pytest>=8.3

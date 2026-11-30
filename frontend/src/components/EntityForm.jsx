@@ -28,9 +28,10 @@ function toPayload(fields, values) {
   return out
 }
 
-export default function EntityForm({ fields, initial, onSubmit, onCancel, onDelete, submitLabel = 'Save', error, busy }) {
+export default function EntityForm({ fields, initial, onSubmit, onCancel, onDelete, renderExtra, submitLabel = 'Save', error, busy }) {
   const [values, setValues] = useState(() => initialValues(fields, initial))
   const set = (name, value) => setValues((s) => ({ ...s, [name]: value }))
+  const patch = (changes) => setValues((s) => ({ ...s, ...changes }))
 
   return (
     <form
@@ -74,7 +75,7 @@ export default function EntityForm({ fields, initial, onSubmit, onCancel, onDele
           control = <input type={f.type === 'datetime' ? 'datetime-local' : f.type || 'text'} {...common} />
         }
         return (
-          <div key={f.name} className={f.half ? 'col-span-1' : 'col-span-2'}>
+          <div key={f.name} className={f.half ? 'col-span-2 sm:col-span-1' : 'col-span-2'}>
             {f.type !== 'checkbox' && (
               <label htmlFor={id} className="mb-1 block text-xs font-medium text-slate-600">
                 {f.label ?? labelize(f.name)}
@@ -85,11 +86,12 @@ export default function EntityForm({ fields, initial, onSubmit, onCancel, onDele
           </div>
         )
       })}
+      {renderExtra && <div className="col-span-2">{renderExtra({ values, patch })}</div>}
       {error && (
         <p className="col-span-2 rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700">{error.message}</p>
       )}
-      <div className="col-span-2 flex justify-end gap-2 pt-2">
-        {onDelete && <button type="button" className="btn-danger mr-auto" onClick={onDelete}>Delete</button>}
+      <div className="col-span-2 flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+        {onDelete && <button type="button" className="btn-danger sm:mr-auto" onClick={onDelete}>Delete</button>}
         {onCancel && <button type="button" className="btn-secondary" onClick={onCancel}>Cancel</button>}
         <button className="btn-primary" disabled={busy}>{busy ? 'Saving…' : submitLabel}</button>
       </div>
