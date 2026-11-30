@@ -1,10 +1,13 @@
+from datetime import datetime, timedelta
+
 from fastapi import APIRouter, status
 from sqlalchemy import select
 
 from app.api.deps import AdminUser, CurrentUser, DbSession, commit, get_or_404
-from app.models import Gate
-from app.models.enums import GateStatus
+from app.models import Flight, Gate
+from app.models.enums import FlightStatus, GateStatus, NotificationSeverity
 from app.schemas.gate import GateCreate, GateRead, GateUpdate
+from app.services.notifications import notify
 
 router = APIRouter(prefix="/gates", tags=["gates"])
 
@@ -38,8 +41,11 @@ def get_gate(gate_id: int, db: DbSession, _: CurrentUser):
 @router.patch("/{gate_id}", response_model=GateRead)
 def update_gate(gate_id: int, db: DbSession, _: CurrentUser, payload: GateUpdate):
     gate = get_or_404(db, Gate, gate_id)
+    previous_status = gate.status
     for key, value in payload.model_dump(exclude_unset=True).items():
         setattr(gate, key, value)
+    if previous_status == GateStatus.AVAILABLE and gate.status != GateStatus.AVAILABLE:
+        _alert_affected_flights(db, gate)
     commit(db, "Gate code already exists")
     db.refresh(gate)
     return gate
@@ -49,3 +55,29 @@ def update_gate(gate_id: int, db: DbSession, _: CurrentUser, payload: GateUpdate
 def delete_gate(gate_id: int, db: DbSession, _: AdminUser):
     db.delete(get_or_404(db, Gate, gate_id))
     commit(db)
+
+
+def _alert_affected_flights(db, gate: Gate) -> None:
+    now = datetime.now()
+    with db.no_autoflush:
+        affected = db.scalars(
+            select(Flight)
+            .where(
+                Flight.gate_id == gate.id,
+                Flight.scheduled_time.between(now - timedelta(hours=1), now + timedelta(hours=24)),
+                Flight.status.in_([FlightStatus.SCHEDULED, FlightStatus.DELAYED, FlightStatus.BOARDING]),
+            )
+            .order_by(Flight.scheduled_time)
+        ).unique().all()
+    if not affected:
+        return
+    names = ", ".join(f"{f.flight_number} ({f.effective_time:%H:%M})" for f in affected)
+    notify(
+        db,
+        kind="gate_unavailable",
+        severity=NotificationSeverity.WARNING,
+        title=f"Gate {gate.code} is now {gate.status.value}: {len(affected)} flight(s) need a new gate",
+        body=f"Affected: {names}.",
+        link="/flights",
+        dedupe_key=f"gate:{gate.id}:{gate.status.value}:{now:%Y%m%d%H%M}",
+    )

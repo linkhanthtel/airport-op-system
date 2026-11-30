@@ -72,3 +72,16 @@ class IncidentStatus(StrEnum):
     OPEN = "open"
     IN_PROGRESS = "in_progress"
     RESOLVED = "resolved"
+
+
+class NotificationSeverity(StrEnum):
+    INFO = "info"
+    WARNING = "warning"
+    CRITICAL = "critical"
+
+
+SEVERITY_RANK = {
+    NotificationSeverity.INFO: 0,
+    NotificationSeverity.WARNING: 1,
+    NotificationSeverity.CRITICAL: 2,
+}

@@ -5,11 +5,34 @@ from sqlalchemy import or_, select
 
 from app.api.deps import AdminUser, CurrentUser, DbSession, commit, get_or_404
 from app.models import Flight
-from app.models.enums import FlightDirection, FlightStatus
+from app.models.enums import FlightDirection, FlightStatus, NotificationSeverity
 from app.schemas.flight import FlightCreate, FlightRead, FlightUpdate
+from app.services.notifications import notify
 from app.services.scheduling import validate_gate_assignment
 
 router = APIRouter(prefix="/flights", tags=["flights"])
+
+STATUS_ALERTS = {
+    FlightStatus.DELAYED: NotificationSeverity.WARNING,
+    FlightStatus.CANCELLED: NotificationSeverity.WARNING,
+}
+
+
+def _alert_status_change(db, flight: Flight) -> None:
+    severity = STATUS_ALERTS.get(flight.status)
+    if severity is None:
+        return
+    when = f"{flight.effective_time:%H:%M}"
+    gate = f", gate {flight.gate.code}" if flight.gate else ""
+    notify(
+        db,
+        kind=f"flight_{flight.status.value}",
+        severity=severity,
+        title=f"{flight.flight_number} {flight.status.value}",
+        body=f"{flight.origin} to {flight.destination}, now {when}{gate}.",
+        link="/flights",
+        dedupe_key=f"flight:{flight.id}:{flight.status.value}:{flight.effective_time:%Y%m%d%H%M}",
+    )
 
 
 @router.get("", response_model=list[FlightRead])
@@ -63,12 +86,16 @@ def get_flight(flight_id: int, db: DbSession, _: CurrentUser):
 @router.patch("/{flight_id}", response_model=FlightRead)
 def update_flight(flight_id: int, db: DbSession, _: CurrentUser, payload: FlightUpdate):
     flight = get_or_404(db, Flight, flight_id)
+    previous_status = flight.status
     data = payload.model_dump(exclude_unset=True)
     for key, value in data.items():
         setattr(flight, key, value)
     if data.keys() & {"gate_id", "scheduled_time", "estimated_time", "direction", "status"}:
         with db.no_autoflush:
             validate_gate_assignment(db, flight)
+    if flight.status != previous_status:
+        with db.no_autoflush:
+            _alert_status_change(db, flight)
     commit(db)
     db.refresh(flight)
     return flight

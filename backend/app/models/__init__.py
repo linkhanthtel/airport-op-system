@@ -2,7 +2,8 @@
 from app.models.flight import Flight
 from app.models.gate import Gate
 from app.models.incident import Incident
+from app.models.notification import Notification
 from app.models.staff import Shift, Staff
 from app.models.user import User
 
-__all__ = ["Flight", "Gate", "Incident", "Shift", "Staff", "User"]
+__all__ = ["Flight", "Gate", "Incident", "Notification", "Shift", "Staff", "User"]

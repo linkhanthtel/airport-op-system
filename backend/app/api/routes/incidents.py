@@ -3,10 +3,36 @@ from sqlalchemy import case, select
 
 from app.api.deps import AdminUser, CurrentUser, DbSession, commit, get_or_404
 from app.models import Incident
-from app.models.enums import IncidentCategory, IncidentPriority, IncidentStatus
+from app.models.enums import (
+    IncidentCategory,
+    IncidentPriority,
+    IncidentStatus,
+    NotificationSeverity,
+)
 from app.schemas.incident import IncidentCreate, IncidentRead, IncidentUpdate
+from app.services.notifications import notify
 
 router = APIRouter(prefix="/incidents", tags=["incidents"])
+
+ALERT_PRIORITIES = {
+    IncidentPriority.CRITICAL: NotificationSeverity.CRITICAL,
+    IncidentPriority.HIGH: NotificationSeverity.WARNING,
+}
+
+
+def _alert_if_urgent(db, incident: Incident) -> None:
+    severity = ALERT_PRIORITIES.get(incident.priority)
+    if severity is None or incident.status == IncidentStatus.RESOLVED:
+        return
+    notify(
+        db,
+        kind="incident_reported",
+        severity=severity,
+        title=f"{incident.priority.value.capitalize()} incident: {incident.title}",
+        body=incident.description,
+        link="/incidents",
+        dedupe_key=f"incident:{incident.id}:{incident.priority.value}",
+    )
 
 PRIORITY_ORDER = case(
     {"critical": 0, "high": 1, "medium": 2, "low": 3}, value=Incident.priority, else_=4
@@ -38,6 +64,8 @@ def list_incidents(
 def create_incident(db: DbSession, user: CurrentUser, payload: IncidentCreate):
     incident = Incident(**payload.model_dump(), reported_by_id=user.id)
     db.add(incident)
+    db.flush()  # assigns the id used for alert de-duplication
+    _alert_if_urgent(db, incident)
     commit(db, "Invalid flight, gate or staff reference")
     db.refresh(incident)
     return incident
@@ -51,8 +79,11 @@ def get_incident(incident_id: int, db: DbSession, _: CurrentUser):
 @router.patch("/{incident_id}", response_model=IncidentRead)
 def update_incident(incident_id: int, db: DbSession, _: CurrentUser, payload: IncidentUpdate):
     incident = get_or_404(db, Incident, incident_id)
-    for key, value in payload.model_dump(exclude_unset=True).items():
+    data = payload.model_dump(exclude_unset=True)
+    for key, value in data.items():
         setattr(incident, key, value)
+    if "priority" in data:
+        _alert_if_urgent(db, incident)
     commit(db, "Invalid flight, gate or staff reference")
     db.refresh(incident)
     return incident

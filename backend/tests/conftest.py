@@ -1,3 +1,11 @@
+import os
+
+# Configure before the app (and its settings) are imported.
+os.environ["AUTOMATION_ENABLED"] = "false"
+os.environ["ANTHROPIC_API_KEY"] = ""
+os.environ["SLACK_WEBHOOK_URL"] = ""
+os.environ["SMTP_HOST"] = ""
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -12,13 +20,22 @@ from app.models import User
 from app.models.enums import UserRole
 
 
+TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")  # e.g. a throwaway PostgreSQL DB
+
+
 @pytest.fixture
 def session_factory():
-    engine = create_engine(
-        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
-    )
+    if TEST_DATABASE_URL:
+        engine = create_engine(TEST_DATABASE_URL)
+        Base.metadata.drop_all(engine)
+    else:
+        engine = create_engine(
+            "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+        )
     Base.metadata.create_all(engine)
     yield sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    if TEST_DATABASE_URL:
+        Base.metadata.drop_all(engine)
     engine.dispose()
 
 
