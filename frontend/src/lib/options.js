@@ -1,0 +1,11 @@
+const opts = (...values) => values.map((v) => ({ value: v }))
+
+export const FLIGHT_DIRECTIONS = opts('arrival', 'departure')
+export const FLIGHT_STATUSES = opts('scheduled', 'delayed', 'boarding', 'departed', 'arrived', 'cancelled')
+export const GATE_TYPES = opts('gate', 'stand')
+export const GATE_STATUSES = opts('available', 'maintenance', 'closed')
+export const STAFF_ROLES = opts('ground_crew', 'check_in', 'security', 'maintenance', 'operations')
+export const INCIDENT_CATEGORIES = opts('maintenance', 'security', 'delay', 'baggage', 'safety', 'other')
+export const INCIDENT_PRIORITIES = opts('low', 'medium', 'high', 'critical')
+export const INCIDENT_STATUSES = opts('open', 'in_progress', 'resolved')
+export const USER_ROLES = opts('operator', 'admin')

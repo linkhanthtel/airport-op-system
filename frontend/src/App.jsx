@@ -1,0 +1,36 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { useAuth } from './auth/AuthContext'
+import Layout from './components/Layout'
+import LoginPage from './pages/LoginPage'
+import DashboardPage from './pages/DashboardPage'
+import FlightsPage from './pages/FlightsPage'
+import GatesPage from './pages/GatesPage'
+import StaffPage from './pages/StaffPage'
+import IncidentsPage from './pages/IncidentsPage'
+import UsersPage from './pages/UsersPage'
+
+function Protected({ children, admin = false }) {
+  const { user, loading, isAdmin } = useAuth()
+  if (loading) return <div className="p-10 text-slate-500">Loading…</div>
+  if (!user) return <Navigate to="/login" replace />
+  if (admin && !isAdmin) return <Navigate to="/" replace />
+  return children
+}
+
+export default function App() {
+  const { user } = useAuth()
+  return (
+    <Routes>
+      <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
+      <Route element={<Protected><Layout /></Protected>}>
+        <Route index element={<DashboardPage />} />
+        <Route path="flights" element={<FlightsPage />} />
+        <Route path="gates" element={<GatesPage />} />
+        <Route path="staff" element={<StaffPage />} />
+        <Route path="incidents" element={<IncidentsPage />} />
+        <Route path="users" element={<Protected admin><UsersPage /></Protected>} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
