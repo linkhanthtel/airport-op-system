@@ -5,7 +5,10 @@ import Badge, { StatusSelect } from '../components/Badge'
 import CrudModal from '../components/CrudModal'
 import { ErrorBanner, PageHeader, QueryState } from '../components/ui'
 import { DirectionTag } from '../components/FlightBits'
-import { fmtTime, toDateInput } from '../lib/format'
+import { useAnalyticsToday } from '../api/analytics'
+import ChartCard from '../components/charts/ChartCard'
+import MeterList from '../components/charts/MeterList'
+import { fmtTime, labelize, toDateInput } from '../lib/format'
 import { GATE_STATUSES, GATE_TYPES } from '../lib/options'
 
 const FIELDS = [
@@ -16,6 +19,37 @@ const FIELDS = [
 ]
 
 const ACTIVE = ['scheduled', 'delayed', 'boarding']
+
+function GateUtilisation() {
+  const q = useAnalyticsToday()
+  if (!q.data) return null
+  const rows = q.data.gate_utilisation
+  const inUse = rows.filter((g) => g.status === 'available')
+  const avg = inUse.length ? inUse.reduce((a, g) => a + g.utilisation_pct, 0) / inUse.length : 0
+  return (
+    <ChartCard
+      className="mb-6"
+      title="Gate utilisation, today"
+      subtitle={`Share of the day each gate is held by a flight. Average across open gates: ${avg.toFixed(1)}%.`}
+      table={{
+        filename: `gate-utilisation-${q.data.date}.csv`,
+        columns: [
+          { key: 'gate', label: 'Gate' }, { key: 'terminal', label: 'Terminal' }, { key: 'status', label: 'Status' },
+          { key: 'flights', label: 'Flights', align: 'right' }, { key: 'occupied_minutes', label: 'Occupied (min)', align: 'right' },
+          { key: 'utilisation_pct', label: 'Utilisation %', align: 'right' },
+        ],
+        rows,
+      }}
+    >
+      <MeterList rows={rows.map((g) => ({
+        label: `${g.gate}, ${g.terminal}`,
+        pct: g.utilisation_pct,
+        disabledText: g.status !== 'available' ? labelize(g.status) : undefined,
+        detail: g.status === 'available' ? `${g.flights} flights, ${(g.occupied_minutes / 60).toFixed(1)} h occupied` : 'Not in service',
+      }))} />
+    </ChartCard>
+  )
+}
 
 export default function GatesPage() {
   const { isAdmin } = useAuth()
@@ -40,6 +74,7 @@ export default function GatesPage() {
         <button className="btn-primary w-full sm:w-auto" onClick={() => setEditing({})}>New gate</button>
       </PageHeader>
       <ErrorBanner error={quick.error || remove.error} onDismiss={() => { quick.reset(); remove.reset() }} />
+      <GateUtilisation />
 
       <QueryState query={gates} empty="No gates yet — add your first gate.">
         {(rows) => {

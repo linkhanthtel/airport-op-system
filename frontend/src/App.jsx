@@ -9,6 +9,7 @@ import StaffPage from './pages/StaffPage'
 import IncidentsPage from './pages/IncidentsPage'
 import UsersPage from './pages/UsersPage'
 import AutomationPage from './pages/AutomationPage'
+import AnalyticsPage from './pages/AnalyticsPage'
 
 function Protected({ children, admin = false }) {
   const { user, loading, isAdmin } = useAuth()
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="gates" element={<GatesPage />} />
         <Route path="staff" element={<StaffPage />} />
         <Route path="incidents" element={<IncidentsPage />} />
+        <Route path="analytics" element={<AnalyticsPage />} />
         <Route path="automation" element={<AutomationPage />} />
         <Route path="users" element={<Protected admin><UsersPage /></Protected>} />
       </Route>

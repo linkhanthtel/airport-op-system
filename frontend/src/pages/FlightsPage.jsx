@@ -5,10 +5,18 @@ import { StatusSelect } from '../components/Badge'
 import CrudModal from '../components/CrudModal'
 import { DirectionTag, FlightTime } from '../components/FlightBits'
 import { ErrorBanner, Field, Meta, PageHeader, QueryState } from '../components/ui'
+import { downloadCsv } from '../components/charts/csv'
 import { labelize, toDateInput } from '../lib/format'
 import { FLIGHT_DIRECTIONS, FLIGHT_STATUSES } from '../lib/options'
 
 const EMPTY_FILTERS = { day: '', direction: '', status: '', q: '' }
+
+const FLIGHT_CSV = [
+  { key: 'flight_number', label: 'Flight' }, { key: 'airline', label: 'Airline' },
+  { key: 'direction', label: 'Direction' }, { key: 'origin', label: 'From' }, { key: 'destination', label: 'To' },
+  { key: 'scheduled_time', label: 'Scheduled' }, { key: 'estimated_time', label: 'Estimated' },
+  { key: 'gate', label: 'Gate', value: (f) => f.gate?.code ?? '' }, { key: 'status', label: 'Status' },
+]
 
 export default function FlightsPage() {
   const { isAdmin } = useAuth()
@@ -42,7 +50,14 @@ export default function FlightsPage() {
   return (
     <>
       <PageHeader title="Flights" subtitle="Arrivals and departures. Gate assignments are checked for conflicts.">
-        <button className="btn-primary w-full sm:w-auto" onClick={() => setEditing({})}>New flight</button>
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+          <button
+            className="btn-secondary"
+            disabled={!flights.data?.length}
+            onClick={() => downloadCsv(`flights-${filters.day || 'all'}.csv`, FLIGHT_CSV, flights.data)}
+          >Download CSV</button>
+          <button className="btn-primary" onClick={() => setEditing({})}>New flight</button>
+        </div>
       </PageHeader>
 
       <div className="card mb-4 grid grid-cols-2 gap-3 p-4 lg:flex lg:items-end">

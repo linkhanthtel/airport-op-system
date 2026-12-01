@@ -40,3 +40,4 @@ class IncidentRead(ORMModel, IncidentBase):
     reported_by: UserRef | None = None
     created_at: datetime
     updated_at: datetime
+    resolved_at: datetime | None = None

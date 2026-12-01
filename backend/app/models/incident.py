@@ -1,4 +1,6 @@
-from sqlalchemy import ForeignKey, String, Text
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin
@@ -30,6 +32,8 @@ class Incident(TimestampMixin, Base):
         ForeignKey("staff.id", ondelete="SET NULL")
     )
     reported_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    # Set when the incident moves to "resolved", cleared if it is reopened.
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime, index=True)
 
     flight: Mapped[Flight | None] = relationship(lazy="joined")
     gate: Mapped[Gate | None] = relationship(lazy="joined")

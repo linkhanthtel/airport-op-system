@@ -1,11 +1,18 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../api/client'
+import { change, useAnalyticsSummary, useAnalyticsToday } from '../api/analytics'
+import ChartCard from '../components/charts/ChartCard'
+import ColumnChart from '../components/charts/ColumnChart'
+import Legend from '../components/charts/Legend'
+import MeterList from '../components/charts/MeterList'
+import StatTile from '../components/charts/StatTile'
+import { SERIES } from '../components/charts/theme'
 import { useAIStatus, useOpsBrief } from '../api/ai'
 import Badge from '../components/Badge'
 import { DirectionTag, FlightTime } from '../components/FlightBits'
 import { PageHeader } from '../components/ui'
-import { fmtTime, labelize } from '../lib/format'
+import { fmtDay, fmtTime, hourLabel, labelize } from '../lib/format'
 
 function Stat({ label, value, hint, to, tone = 'text-slate-900' }) {
   return (
@@ -74,6 +81,101 @@ function ShiftBriefing() {
   )
 }
 
+const MOVEMENT_SERIES = [
+  { key: 'arrivals', label: 'Arrivals', color: SERIES[0] },
+  { key: 'departures', label: 'Departures', color: SERIES[1] },
+]
+
+/** Last-7-day performance with trend and change vs the 7 days before. */
+function PerformanceRow() {
+  const q = useAnalyticsSummary(7)
+  if (!q.data) return null
+  const { kpis: k, previous: p, daily } = q.data
+  const labels = daily.map((d) => fmtDay(d.date))
+  const period = 'previous 7 days'
+  return (
+    <div className="mt-6">
+      <div className="mb-3 flex items-baseline justify-between">
+        <h2 className="text-sm font-semibold tracking-wide text-slate-500 uppercase">Last 7 days</h2>
+        <Link to="/analytics" className="text-sm text-sky-700 hover:underline">Open analytics</Link>
+      </div>
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+        <StatTile
+          label="On-time rate" value={k.on_time_pct === null ? '—' : `${k.on_time_pct}%`} to="/analytics"
+          delta={{ change: change(k.on_time_pct, p.on_time_pct), unit: ' pts', goodWhen: 'up', period }}
+          trend={{ values: daily.map((d) => d.on_time_pct), labels, format: (v) => `${v}%` }}
+        />
+        <StatTile
+          label="Average delay" value={k.avg_delay_min === null ? '—' : `${k.avg_delay_min} min`} to="/analytics"
+          delta={{ change: change(k.avg_delay_min, p.avg_delay_min), unit: ' min', goodWhen: 'down', period }}
+          trend={{ values: daily.map((d) => d.avg_delay_min), labels, format: (v) => `${v} min` }}
+        />
+        <StatTile
+          label="Flights" value={k.flights} to="/analytics"
+          delta={{ change: k.flights - p.flights, period, digits: 0 }}
+          trend={{ values: daily.map((d) => d.flights), labels, format: (v) => `${v} flights` }}
+        />
+        <StatTile
+          label="Time to resolve incidents" value={k.avg_resolution_hours === null ? '—' : `${k.avg_resolution_hours} h`} to="/incidents"
+          delta={{ change: change(k.avg_resolution_hours, p.avg_resolution_hours), unit: ' h', goodWhen: 'down', period }}
+          trend={{ values: daily.map((d) => d.incidents_opened), labels, format: (v) => `${v} reported` }}
+        />
+      </div>
+    </div>
+  )
+}
+
+/** Today's movements by hour and gate utilisation. */
+function TodayCharts() {
+  const q = useAnalyticsToday()
+  if (!q.data) return null
+  const t = q.data
+  const nowHour = new Date().getHours()
+  const busiest = [...t.gate_utilisation].filter((g) => g.status === 'available').sort((a, b) => b.utilisation_pct - a.utilisation_pct).slice(0, 6)
+  return (
+    <div className="mt-6 grid gap-6 xl:grid-cols-5">
+      <ChartCard
+        className="xl:col-span-3"
+        title="Movements by hour, today"
+        subtitle={`Arrivals and departures by expected time. Current hour: ${hourLabel(nowHour)}.`}
+        legend={<Legend items={MOVEMENT_SERIES} />}
+        table={{
+          filename: `movements-${t.date}.csv`,
+          columns: [
+            { key: 'hour', label: 'Hour', value: (r) => hourLabel(r.hour) },
+            { key: 'arrivals', label: 'Arrivals', align: 'right' }, { key: 'departures', label: 'Departures', align: 'right' },
+          ],
+          rows: t.movements_by_hour,
+        }}
+      >
+        <ColumnChart
+          data={t.movements_by_hour} series={MOVEMENT_SERIES} stacked height={180} highlight={nowHour}
+          xLabel={(d) => String(d.hour).padStart(2, '0')} tooltipTitle={(d) => hourLabel(d.hour)}
+          ariaLabel="Arrivals and departures by hour today"
+        />
+      </ChartCard>
+      <ChartCard
+        className="xl:col-span-2"
+        title="Busiest gates, today"
+        subtitle="Share of the day each gate is occupied."
+        table={{
+          filename: `gate-utilisation-${t.date}.csv`,
+          columns: [
+            { key: 'gate', label: 'Gate' }, { key: 'flights', label: 'Flights', align: 'right' },
+            { key: 'occupied_minutes', label: 'Occupied (min)', align: 'right' }, { key: 'utilisation_pct', label: 'Utilisation %', align: 'right' },
+          ],
+          rows: t.gate_utilisation,
+        }}
+      >
+        <MeterList rows={busiest.map((g) => ({
+          label: `Gate ${g.gate}`, pct: g.utilisation_pct, detail: `${g.flights} flights, ${Math.round(g.occupied_minutes / 60 * 10) / 10} h occupied`,
+        }))} />
+        <Link to="/gates" className="mt-4 inline-block text-sm text-sky-700 hover:underline">All gates</Link>
+      </ChartCard>
+    </div>
+  )
+}
+
 export default function DashboardPage() {
   const q = useQuery({
     queryKey: ['dashboard'],
@@ -96,6 +198,10 @@ export default function DashboardPage() {
         <Stat label="Staff on shift" value={d.staff_on_shift_now} hint="right now" to="/staff" />
         <Stat label="Open incidents" value={d.open_incidents} hint={d.incidents_by_priority.critical ? `${d.incidents_by_priority.critical} critical` : 'none critical'} to="/incidents" tone={d.incidents_by_priority.critical ? 'text-rose-600' : 'text-slate-900'} />
       </div>
+
+      <PerformanceRow />
+
+      <TodayCharts />
 
       <div className="card mt-6 p-4 sm:p-5">
         <div className="mb-3 text-sm font-medium">Today's flights by status</div>

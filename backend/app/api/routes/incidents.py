@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from fastapi import APIRouter, status
 from sqlalchemy import case, select
 
@@ -18,6 +20,13 @@ ALERT_PRIORITIES = {
     IncidentPriority.CRITICAL: NotificationSeverity.CRITICAL,
     IncidentPriority.HIGH: NotificationSeverity.WARNING,
 }
+
+
+def _track_resolution(incident: Incident) -> None:
+    if incident.status == IncidentStatus.RESOLVED:
+        incident.resolved_at = incident.resolved_at or datetime.now()
+    else:
+        incident.resolved_at = None
 
 
 def _alert_if_urgent(db, incident: Incident) -> None:
@@ -63,6 +72,7 @@ def list_incidents(
 @router.post("", response_model=IncidentRead, status_code=status.HTTP_201_CREATED)
 def create_incident(db: DbSession, user: CurrentUser, payload: IncidentCreate):
     incident = Incident(**payload.model_dump(), reported_by_id=user.id)
+    _track_resolution(incident)
     db.add(incident)
     db.flush()  # assigns the id used for alert de-duplication
     _alert_if_urgent(db, incident)
@@ -82,6 +92,8 @@ def update_incident(incident_id: int, db: DbSession, _: CurrentUser, payload: In
     data = payload.model_dump(exclude_unset=True)
     for key, value in data.items():
         setattr(incident, key, value)
+    if "status" in data:
+        _track_resolution(incident)
     if "priority" in data:
         _alert_if_urgent(db, incident)
     commit(db, "Invalid flight, gate or staff reference")

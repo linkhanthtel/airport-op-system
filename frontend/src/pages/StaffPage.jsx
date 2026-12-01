@@ -2,8 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useList, useResourceMutations } from '../api/hooks'
 import { useAuth } from '../auth/AuthContext'
 import CrudModal from '../components/CrudModal'
+import { useAnalyticsToday } from '../api/analytics'
+import ChartCard from '../components/charts/ChartCard'
+import Heatmap from '../components/charts/Heatmap'
 import { ErrorBanner, Meta, PageHeader, QueryState } from '../components/ui'
-import { fmtTime, labelize, parse, toDateInput } from '../lib/format'
+import { fmtTime, hourLabel, labelize, parse, toDateInput } from '../lib/format'
 import { STAFF_ROLES } from '../lib/options'
 
 const STAFF_FIELDS = [
@@ -95,6 +98,38 @@ function ShiftTimeline({ day, shifts, staff, onEdit }) {
   )
 }
 
+function CoverageHeatmap() {
+  const q = useAnalyticsToday()
+  if (!q.data) return null
+  const { roles, hours, counts } = q.data.staff_coverage
+  const rows = roles.map((r, i) => ({ label: labelize(r), values: counts[i] }))
+  const gaps = rows.flatMap((r) => r.values.map((v, h) => ({ role: r.label, h, v }))).filter((c) => c.v === 0 && c.h >= 6 && c.h < 23)
+  return (
+    <ChartCard
+      className="mb-6"
+      title="Coverage by role and hour, today"
+      subtitle={gaps.length
+        ? `${gaps.length} role-hours between 06:00 and 23:00 have nobody on duty (gray cells).`
+        : 'Every role is covered between 06:00 and 23:00.'}
+      table={{
+        filename: `staff-coverage-${q.data.date}.csv`,
+        columns: [
+          { key: 'hour', label: 'Hour', value: (r) => hourLabel(r.hour) },
+          ...roles.map((role, i) => ({ key: role, label: labelize(role), align: 'right', value: (r) => counts[i][r.hour] })),
+        ],
+        rows: hours.map((h) => ({ hour: h })),
+      }}
+    >
+      <Heatmap
+        rows={rows}
+        columns={hours.map((h) => String(h).padStart(2, '0'))}
+        highlightColumn={new Date().getHours()}
+        describe={(row, h, v) => `${row.label}, ${hourLabel(h)}: ${v === 0 ? 'nobody' : `${v} on duty`}`}
+      />
+    </ChartCard>
+  )
+}
+
 export default function StaffPage() {
   const { isAdmin } = useAuth()
   const [day, setDay] = useState(toDateInput())
@@ -156,6 +191,8 @@ export default function StaffPage() {
           {(rows) => <ShiftTimeline day={day} shifts={rows} staff={allStaff.data ?? []} onEdit={setEditingShift} />}
         </QueryState>
       </div>
+
+      <CoverageHeatmap />
 
       <div className="card min-w-0">
         <div className="flex flex-col gap-2 border-b border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">

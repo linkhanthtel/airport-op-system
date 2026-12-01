@@ -59,17 +59,28 @@ Compose starts three services:
 
 - **Dashboard**
   - Live KPIs, today's flights by status, upcoming flights and open incidents.
+  - The last 7 days at a glance: on-time rate, average delay, flight count and time to resolve incidents. Each tile has a sparkline and the change versus the 7 days before.
+  - Today's arrivals and departures by hour, and the busiest gates.
   - An AI-written shift briefing.
+- **Analytics**
+  - Choose a period of 7, 14, 30 or 90 days.
+  - KPI tiles: flights, on-time rate, average delay, cancellations, incidents reported and time to resolve. Each tile shows its trend and the change versus the previous period.
+  - Charts: daily flights by outcome, on-time rate, delay by airline, delay by hour of day, busiest routes, incidents per day, and incidents by category.
+  - Every chart has a hover tooltip, a table view and CSV export.
 - **Flights**
   - Filter and search; change a flight's status from the list.
   - Gate assignments are checked: a gate can't be double-booked or used while it's out of service.
-- **Gates and stands:** cards grouped by terminal, each showing its status and the rest of today's flights.
+- **Gates and stands:** cards grouped by terminal, each showing its status and the rest of today's flights, plus each gate's utilisation today.
 - **Staff and shifts**
   - A 24-hour shift timeline that opens at the current time.
+  - A coverage heatmap (role by hour) that highlights hours with nobody on duty.
   - Overlapping shifts for the same person are rejected.
 - **Incidents**
   - Grouped by status and sorted by priority.
   - The "Suggest with AI" button fills in the category and priority and proposes next steps.
+  - Shows how long each incident has been open, or how long it took to resolve.
+  - Summary tiles: open incidents by priority, unassigned incidents, and the 14-day reporting and resolution trends.
+- **Flights:** CSV export of the filtered list.
 - **Alerts**
   - A list of operational alerts, each of which can be acknowledged.
   - New alerts pop up on screen in real time.
@@ -83,6 +94,18 @@ The interface works on phones, tablets and desktops:
 - Forms open as bottom sheets on phones.
 
 The interface uses text labels only, with no icons or emoji.
+
+### Charts and statistics
+
+- **Data:** the statistics come from `/api/analytics/summary?days=N` and `/api/analytics/today`, computed in `app/services/analytics.py`.
+- **On time** means within 15 minutes of schedule. The estimated time is treated as the actual time. Incident resolution time is measured from when the incident was reported until it was resolved.
+- **Chart code:** the charts are small SVG components in `frontend/src/components/charts`.
+- **Colors:**
+  - Categories use a validated colorblind-safe palette, three slots at most.
+  - Amounts use a single-hue blue scale.
+  - Status colors are only used where they mean better or worse, and that meaning is always written out as well.
+  - Every chart has a legend or title naming what it shows, a hover and keyboard tooltip, and a table view.
+- **Demo data:** `python -m scripts.seed --reset` generates 30 days of flight and incident history so the trends have data.
 
 ### Live updates
 

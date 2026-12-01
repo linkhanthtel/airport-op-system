@@ -62,6 +62,7 @@ export function LiveProvider({ children }) {
         if (msg.type === 'changed') {
           msg.resources.forEach((r) => qc.invalidateQueries({ queryKey: [r] }))
           qc.invalidateQueries({ queryKey: ['dashboard'] })
+          qc.invalidateQueries({ queryKey: ['analytics'] })
         } else if (msg.type === 'notification') {
           pushToast(msg.notification)
           qc.invalidateQueries({ queryKey: ['notifications'] })

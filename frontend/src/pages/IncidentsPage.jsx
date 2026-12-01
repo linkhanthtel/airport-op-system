@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useAIStatus, useTriage } from '../api/ai'
+import { useAnalyticsSummary } from '../api/analytics'
+import StatTile from '../components/charts/StatTile'
 import { useList, useResourceMutations } from '../api/hooks'
 import { useAuth } from '../auth/AuthContext'
 import Badge, { StatusSelect } from '../components/Badge'
 import CrudModal from '../components/CrudModal'
 import { ErrorBanner, PageHeader, QueryState } from '../components/ui'
-import { fmtDateTime, labelize, toDateInput } from '../lib/format'
+import { fmtDateTime, fmtDay, fmtDuration, labelize, parse, toDateInput } from '../lib/format'
 import { INCIDENT_CATEGORIES, INCIDENT_PRIORITIES, INCIDENT_STATUSES } from '../lib/options'
 
 const TABS = [
@@ -63,6 +65,43 @@ function AITriage({ values, patch }) {
   )
 }
 
+const PRIORITY_ORDER = ['critical', 'high', 'medium', 'low']
+
+/** Open counts by priority (live) plus 14-day reporting trend and resolution time. */
+function IncidentStats() {
+  const open = useList('incidents', { open_only: true })
+  const summary = useAnalyticsSummary(14)
+  if (!open.data) return null
+  const byPriority = Object.fromEntries(PRIORITY_ORDER.map((p) => [p, open.data.filter((i) => i.priority === p).length]))
+  const unassigned = open.data.filter((i) => !i.assigned_staff).length
+  const s = summary.data
+  return (
+    <div className="mb-5 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+      <StatTile
+        label="Open incidents" value={open.data.length}
+        sub={PRIORITY_ORDER.filter((p) => byPriority[p]).map((p) => `${byPriority[p]} ${p}`).join(', ') || 'None open'}
+      />
+      <StatTile label="Unassigned" value={unassigned} sub={unassigned ? 'Open incidents with nobody assigned' : 'Everyone is covered'} />
+      {s && (
+        <StatTile
+          label="Reported, 14 days" value={s.kpis.incidents_opened}
+          delta={{ change: s.kpis.incidents_opened - s.previous.incidents_opened, goodWhen: 'down', period: 'previous 14 days', digits: 0 }}
+          trend={{ values: s.daily.map((d) => d.incidents_opened), labels: s.daily.map((d) => fmtDay(d.date)), format: (v) => `${v} reported` }}
+        />
+      )}
+      {s && (
+        <StatTile
+          label="Time to resolve, 14 days" value={s.kpis.avg_resolution_hours === null ? '—' : `${s.kpis.avg_resolution_hours} h`}
+          sub="Average for resolved incidents"
+          delta={s.previous.avg_resolution_hours === null || s.kpis.avg_resolution_hours === null ? undefined : {
+            change: s.kpis.avg_resolution_hours - s.previous.avg_resolution_hours, unit: ' h', goodWhen: 'down', period: 'previous 14 days',
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
 export default function IncidentsPage() {
   const { isAdmin } = useAuth()
   const [tab, setTab] = useState('active')
@@ -102,6 +141,8 @@ export default function IncidentsPage() {
         <button className="btn-primary w-full sm:w-auto" onClick={() => setEditing({})}>Report incident</button>
       </PageHeader>
 
+      <IncidentStats />
+
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <div className="inline-flex gap-1 rounded-lg bg-slate-200/60 p-1">
@@ -140,6 +181,9 @@ export default function IncidentsPage() {
                       {i.gate && <div><dt className="inline">Gate </dt><dd className="inline font-medium text-slate-700">{i.gate.code}</dd></div>}
                       <div><dt className="inline">Assigned </dt><dd className="inline font-medium text-slate-700">{i.assigned_staff?.full_name ?? 'nobody'}</dd></div>
                       <div><dt className="inline">Reported </dt><dd className="inline">{fmtDateTime(i.created_at)}{i.reported_by && ` by ${i.reported_by.full_name}`}</dd></div>
+                      {i.resolved_at
+                        ? <div><dt className="inline">Resolved in </dt><dd className="inline font-medium text-slate-700">{fmtDuration((parse(i.resolved_at) - parse(i.created_at)) / 60000)}</dd></div>
+                        : <div><dt className="inline">Open for </dt><dd className="inline font-medium text-slate-700">{fmtDuration((Date.now() - parse(i.created_at)) / 60000)}</dd></div>}
                     </dl>
                   </div>
                   <div className="flex items-center gap-2 border-t border-slate-100 pt-3 md:border-0 md:pt-0">

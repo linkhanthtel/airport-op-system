@@ -8,6 +8,7 @@ import Toasts from './Toasts'
 
 const NAV = [
   { to: '/', label: 'Dashboard' },
+  { to: '/analytics', label: 'Analytics' },
   { to: '/flights', label: 'Flights' },
   { to: '/gates', label: 'Gates and stands' },
   { to: '/staff', label: 'Staff and shifts' },

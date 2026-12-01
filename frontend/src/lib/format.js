@@ -42,3 +42,18 @@ export function timeAgo(iso) {
 }
 
 export const directionLabel = (d) => (d === 'arrival' ? 'ARR' : 'DEP')
+
+export function fmtDay(isoDate) {
+  const d = new Date(`${isoDate}T00:00:00`)
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+}
+
+export function fmtDuration(minutes) {
+  if (minutes === null || minutes === undefined) return '—'
+  if (minutes < 60) return `${Math.round(minutes)} min`
+  const h = Math.floor(minutes / 60)
+  const m = Math.round(minutes % 60)
+  return m ? `${h} h ${m} min` : `${h} h`
+}
+
+export const hourLabel = (h) => `${String(h).padStart(2, '0')}:00`
