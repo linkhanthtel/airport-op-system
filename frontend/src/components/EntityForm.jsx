@@ -79,7 +79,7 @@ export default function EntityForm({ fields, initial, onSubmit, onCancel, onDele
             {f.type !== 'checkbox' && (
               <label htmlFor={id} className="mb-1 block text-xs font-medium text-slate-600">
                 {f.label ?? labelize(f.name)}
-                {f.required && <span className="text-rose-500"> *</span>}
+                {f.required && <span className="text-rose-700"> *</span>}
               </label>
             )}
             {control}

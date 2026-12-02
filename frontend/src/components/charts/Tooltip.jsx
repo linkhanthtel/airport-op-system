@@ -7,7 +7,7 @@ export default function Tooltip({ x, y, width, title, rows }) {
   const left = Math.min(Math.max(x - W / 2, 0), Math.max(0, width - W))
   return (
     <div
-      className="pointer-events-none absolute z-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg"
+      className="pointer-events-none absolute z-10 rounded-md border border-slate-200 bg-surface px-3 py-2 text-xs shadow-lg"
       style={{ left, top: Math.max(0, y - 8), width: W, transform: 'translateY(-100%)' }}
       role="status"
     >

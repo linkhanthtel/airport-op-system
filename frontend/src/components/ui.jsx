@@ -12,7 +12,7 @@ export function PageHeader({ title, subtitle, children }) {
 
 export function QueryState({ query, empty = 'Nothing here yet.', children }) {
   if (query.isLoading) return <p className="p-6 text-sm text-slate-500">Loading…</p>
-  if (query.isError) return <p className="p-6 text-sm text-rose-600">{query.error.message}</p>
+  if (query.isError) return <p className="p-6 text-sm text-rose-700">{query.error.message}</p>
   if (Array.isArray(query.data) && query.data.length === 0)
     return <p className="p-6 text-sm text-slate-500">{empty}</p>
   return children(query.data)

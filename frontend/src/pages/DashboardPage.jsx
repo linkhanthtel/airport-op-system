@@ -184,7 +184,7 @@ export default function DashboardPage() {
   })
 
   if (q.isLoading) return <p className="text-slate-500">Loading dashboard…</p>
-  if (q.isError) return <p className="text-rose-600">{q.error.message}</p>
+  if (q.isError) return <p className="text-rose-700">{q.error.message}</p>
   const d = q.data
   const total = d.flights_today || 1
 
@@ -196,7 +196,7 @@ export default function DashboardPage() {
         <Stat label="Flights today" value={d.flights_today} hint={`${d.flights_by_status.delayed} delayed, ${d.flights_by_status.cancelled} cancelled`} to="/flights" />
         <Stat label="Gates in use" value={`${d.gates_in_use_now}/${d.gates_available}`} hint={`${d.gates_total - d.gates_available} of ${d.gates_total} unavailable`} to="/gates" />
         <Stat label="Staff on shift" value={d.staff_on_shift_now} hint="right now" to="/staff" />
-        <Stat label="Open incidents" value={d.open_incidents} hint={d.incidents_by_priority.critical ? `${d.incidents_by_priority.critical} critical` : 'none critical'} to="/incidents" tone={d.incidents_by_priority.critical ? 'text-rose-600' : 'text-slate-900'} />
+        <Stat label="Open incidents" value={d.open_incidents} hint={d.incidents_by_priority.critical ? `${d.incidents_by_priority.critical} critical` : 'none critical'} to="/incidents" tone={d.incidents_by_priority.critical ? 'text-rose-700' : 'text-slate-900'} />
       </div>
 
       <PerformanceRow />

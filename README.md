@@ -90,10 +90,25 @@ Compose starts three services:
 The interface works on phones, tablets and desktops:
 
 - A slide-out menu replaces the sidebar on smaller screens.
+- On phones, a tab bar at the bottom of the screen links to Dashboard, Flights, Gates and Incidents, and "More" opens the full menu.
 - Tables become cards.
 - Forms open as bottom sheets on phones.
 
 The interface uses text labels only, with no icons or emoji.
+
+### Navigation and themes
+
+- **Go to:** press Ctrl K (Cmd K on a Mac) or `/`, or use "Go to" in the sidebar, to jump to any page or run an action: open alerts, switch theme, sign out. Type to filter, use the arrow keys, and press Enter.
+- **Menu:** the sidebar is grouped into Overview, Operations and System. The header shows where you are, and the browser tab is named after the page.
+- **Themes:** Light, Dark or System (follows the device setting). Choose one in the sidebar, the menu or on the sign-in page; the header button switches between light and dark. The choice is saved in the browser and applied before the page first paints, so it never flashes the wrong theme.
+- **How dark mode works:** `src/index.css` remaps the colour variables under the `dark` class on `<html>`. The neutral scale is inverted, and tinted backgrounds and dark text steps of each hue are swapped for their dark counterparts. Components keep their ordinary Tailwind classes. Cards use `bg-surface`, and the sidebar uses `nav-*` colours that stay dark in both themes.
+- **Charts in dark mode:** chart colours are CSS variables (`--viz-*`) with their own dark steps, validated against the dark card colour. The heatmap scale flips so higher values are brighter.
+- **Motion:**
+  - Switching theme cross-fades the page.
+  - Pages fade in.
+  - The menu, alerts panel, dialogs and "Go to" box slide or scale in and out.
+  - Toasts rise in.
+  - All of it is turned off when the device asks for reduced motion.
 
 ### Charts and statistics
 
@@ -174,7 +189,8 @@ backend/app/
 frontend/src/
   api/         fetch client, React Query hooks, AI hooks
   live/        WebSocket provider (live updates and alert pop-ups)
-  components/  Layout, AlertsPanel, Toasts, Modal, EntityForm, CrudModal
+  components/  Layout, nav map, CommandPalette (Go to), AlertsPanel, Toasts, Modal, EntityForm, CrudModal, charts/
+  theme/       ThemeProvider and the Light / Dark / System switch
   pages/       one page per area
 ```
 

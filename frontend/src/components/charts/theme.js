@@ -1,23 +1,32 @@
-// Chart colour roles. Values come from the validated reference palette
-// (categorical slots 1-3 pass the CVD and normal-vision checks on white;
-// slots 2 and 3 are below 3:1 contrast, so every chart ships a legend and a
-// table view). Assign slots in order; never generate extra hues.
-export const SERIES = ['#257de0', '#f47230', '#00b894']
+// Chart colour roles. Each value is a CSS variable defined in index.css,
+// so charts follow the light/dark theme without re-rendering. The light
+// values come from the validated reference palette (categorical slots 1-3
+// pass the CVD and normal-vision checks on white; slots 2 and 3 are below
+// 3:1 contrast, so every chart ships a legend and a table view). The dark
+// values are the same hues stepped for the dark surface and validated
+// against it. Assign slots in order; never generate extra hues.
+export const SERIES = ['var(--viz-s1)', 'var(--viz-s2)', 'var(--viz-s3)']
 
-// Sequential blue ramp (light -> dark) for magnitude, e.g. heatmaps.
-export const SEQ = ['#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e']
+// Sequential blue ramp for magnitude, e.g. heatmaps. Light runs light ->
+// dark; dark mode flips the anchor so higher values are brighter.
+export const SEQ = [1, 2, 3, 4, 5, 6, 7].map((i) => `var(--viz-seq-${i})`)
 
+// Status colours are fixed (never themed) and always paired with text.
 export const STATUS = { good: '#0aac23', warning: '#fbb315', serious: '#f18a59', critical: '#dc3c3d' }
 
 export const INK = {
-  primary: '#191919',
-  secondary: '#666666',
-  grid: '#e7e7e7',
-  axis: '#c2c2c2',
-  muted: '#9ca3af',      // de-emphasis series (sparklines)
-  empty: '#f1f1f1',      // "none" cell
-  success: '#006c10',    // delta text, better
-  danger: '#b42323',     // delta text, worse
+  primary: 'var(--viz-primary)',
+  secondary: 'var(--viz-secondary)',
+  grid: 'var(--viz-grid)',
+  axis: 'var(--viz-axis)',
+  muted: 'var(--viz-muted)',      // de-emphasis series (sparklines)
+  empty: 'var(--viz-empty)',      // "none" cell
+  hover: 'var(--viz-hover)',      // hovered column band
+  surface: 'var(--viz-surface)',  // ring around markers
+  track: 'var(--viz-track)',      // meter track
+  trackOff: 'var(--viz-track-off)',
+  success: 'var(--viz-success)',  // delta text, better
+  danger: 'var(--viz-danger)',    // delta text, worse
 }
 
 /** Round an axis maximum up to a clean value and return evenly spaced ticks. */

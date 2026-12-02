@@ -76,7 +76,7 @@ export default function LineChart({
               if (i < 0) return null
               return (
                 <g key={s.key}>
-                  <circle cx={x(i)} cy={y(data[i][s.key])} r={4} fill={s.color} stroke="#fff" strokeWidth={2} />
+                  <circle cx={x(i)} cy={y(data[i][s.key])} r={4} fill={s.color} stroke={INK.surface} strokeWidth={2} />
                   <text x={x(i) + 8} y={y(data[i][s.key])} dy="0.32em" fontSize={11} fontWeight={600} fill={INK.primary}>
                     {formatValue(data[i][s.key])}
                   </text>
@@ -89,7 +89,7 @@ export default function LineChart({
                 {series.map((s) => {
                   const v = data[hover][s.key]
                   return v === null || v === undefined ? null : (
-                    <circle key={s.key} cx={x(hover)} cy={y(v)} r={4} fill={s.color} stroke="#fff" strokeWidth={2} />
+                    <circle key={s.key} cx={x(hover)} cy={y(v)} r={4} fill={s.color} stroke={INK.surface} strokeWidth={2} />
                   )
                 })}
               </g>

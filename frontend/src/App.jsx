@@ -13,7 +13,7 @@ import AnalyticsPage from './pages/AnalyticsPage'
 
 function Protected({ children, admin = false }) {
   const { user, loading, isAdmin } = useAuth()
-  if (loading) return <div className="p-6 text-slate-500 sm:p-10">Loading…</div>
+  if (loading) return <div className="p-6 text-slate-500 sm:p-10" role="status">Loading…</div>
   if (!user) return <Navigate to="/login" replace />
   if (admin && !isAdmin) return <Navigate to="/" replace />
   return children

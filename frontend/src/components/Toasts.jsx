@@ -13,9 +13,9 @@ export default function Toasts() {
   const navigate = useNavigate()
   if (!toasts.length) return null
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col items-stretch gap-2 p-3 sm:inset-x-auto sm:right-0 sm:w-96 sm:p-4" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(3.25rem+env(safe-area-inset-bottom))] z-40 md:bottom-0 flex flex-col items-stretch gap-2 p-3 sm:inset-x-auto sm:right-0 sm:w-96 sm:p-4" aria-live="polite">
       {toasts.map((t) => (
-        <div key={t.id} className={`pointer-events-auto rounded-lg border border-l-4 border-slate-200 bg-white p-3 shadow-lg ${TONE[t.severity]}`}>
+        <div key={t.id} className={`animate-toast-in pointer-events-auto rounded-lg border border-l-4 border-slate-200 bg-surface p-3 shadow-lg ${TONE[t.severity]}`}>
           <div className="text-xs font-semibold tracking-wide text-slate-500 uppercase">{t.severity} alert</div>
           <p className="mt-0.5 text-sm font-medium break-words">{t.title}</p>
           {t.body && <p className="mt-0.5 line-clamp-2 text-sm text-slate-600">{t.body}</p>}

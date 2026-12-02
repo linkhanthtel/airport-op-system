@@ -6,6 +6,8 @@ import { useList } from '../api/hooks'
 import Badge from './Badge'
 import { QueryState } from './ui'
 import { fmtDateTime, timeAgo } from '../lib/format'
+import usePresence from '../lib/usePresence'
+import useOverlay from '../lib/useOverlay'
 
 export function useAlertCount() {
   return useQuery({
@@ -24,11 +26,14 @@ export default function AlertsPanel({ open, onClose }) {
   const ack = useMutation({ mutationFn: (id) => api(`/notifications/${id}/ack`, { method: 'POST' }), onSuccess: refresh })
   const ackAll = useMutation({ mutationFn: () => api('/notifications/ack-all', { method: 'POST' }), onSuccess: refresh })
 
-  if (!open) return null
+  const { mounted, state } = usePresence(open, 300)
+  useOverlay(open, onClose)
+
+  if (!mounted) return null
   return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Alerts">
-      <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} />
-      <aside className="absolute inset-y-0 right-0 flex w-full flex-col bg-white shadow-xl sm:max-w-md">
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Alerts" inert={!open}>
+      <div data-state={state} className="fade absolute inset-0 bg-scrim" onClick={onClose} />
+      <aside data-state={state} className="slide-right absolute inset-y-0 right-0 flex w-full flex-col bg-surface shadow-xl sm:max-w-md dark:border-l dark:border-slate-200">
         <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
           <h2 className="text-lg font-semibold">Alerts</h2>
           <button className="btn-ghost px-2 py-1" onClick={onClose}>Close</button>
@@ -39,7 +44,7 @@ export default function AlertsPanel({ open, onClose }) {
               <button
                 key={label}
                 onClick={() => setOnlyOpen(v)}
-                className={`rounded px-3 py-1 ${onlyOpen === v ? 'bg-white font-medium shadow-sm' : 'text-slate-600'}`}
+                className={`rounded px-3 py-1 ${onlyOpen === v ? 'bg-raised font-medium shadow-sm' : 'text-slate-600'}`}
               >{label}</button>
             ))}
           </div>

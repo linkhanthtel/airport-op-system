@@ -29,17 +29,17 @@ export default function Sparkline({ values, labels = [], format = (v) => v, heig
           onPointerLeave={() => setHover(null)}
         >
           <path d={d} fill="none" stroke={INK.muted} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-          <circle cx={x(li)} cy={y(lv)} r={4} fill={SERIES[0]} stroke="#fff" strokeWidth={2} />
+          <circle cx={x(li)} cy={y(lv)} r={4} fill={SERIES[0]} stroke={INK.surface} strokeWidth={2} />
           {active !== null && (
             <>
               <line x1={x(active)} x2={x(active)} y1={0} y2={height} stroke={INK.axis} />
-              <circle cx={x(active)} cy={y(values[active])} r={4} fill={SERIES[0]} stroke="#fff" strokeWidth={2} />
+              <circle cx={x(active)} cy={y(values[active])} r={4} fill={SERIES[0]} stroke={INK.surface} strokeWidth={2} />
             </>
           )}
         </svg>
       )}
       {active !== null && (
-        <div className="pointer-events-none absolute -top-1 right-0 -translate-y-full rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] whitespace-nowrap shadow">
+        <div className="pointer-events-none absolute -top-1 right-0 -translate-y-full rounded border border-slate-200 bg-surface px-1.5 py-0.5 text-[11px] whitespace-nowrap shadow">
           <span className="font-semibold">{format(values[active])}</span> <span className="text-slate-500">{labels[active]}</span>
         </div>
       )}

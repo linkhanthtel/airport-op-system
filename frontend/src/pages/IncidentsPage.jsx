@@ -150,7 +150,7 @@ export default function IncidentsPage() {
               <button
                 key={t.key}
                 onClick={() => setTab(t.key)}
-                className={`rounded-md px-3 py-1.5 text-sm whitespace-nowrap ${tab === t.key ? 'bg-white font-medium shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                className={`rounded-md px-3 py-1.5 text-sm whitespace-nowrap ${tab === t.key ? 'bg-raised font-medium shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
               >{t.label}</button>
             ))}
           </div>

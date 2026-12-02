@@ -50,7 +50,7 @@ export default function ColumnChart({
                 </text>
               </g>
             ))}
-            {hover !== null && <rect x={hover * band} y={0} width={band} height={ih} fill="#f1f5f9" />}
+            {hover !== null && <rect x={hover * band} y={0} width={band} height={ih} fill={INK.hover} />}
             {data.map((d, i) => {
               const cx = i * band + band / 2
               let marks

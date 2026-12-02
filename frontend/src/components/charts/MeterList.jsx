@@ -1,7 +1,7 @@
-import { STATUS } from './theme'
+import { INK, SERIES, STATUS } from './theme'
 
-const TRACK = '#cce3fd'   // lighter step of the fill's own (blue) ramp
-const FILL = '#257de0'
+const TRACK = INK.track   // lighter step of the fill's own (blue) ramp
+const FILL = SERIES[0]
 
 /**
  * One ratio per row against its limit. Severity shows in the fill colour AND
@@ -25,7 +25,7 @@ export default function MeterList({ rows, warnAt = 60, criticalAt = 80 }) {
             </div>
             <div
               className="mt-1 h-2 overflow-hidden rounded-full"
-              style={{ background: r.disabledText ? '#eeeeee' : TRACK }}
+              style={{ background: r.disabledText ? INK.trackOff : TRACK }}
               role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(r.pct)} aria-label={r.label}
             >
               {!r.disabledText && <div className="h-full rounded-full" style={{ width: `${Math.min(100, r.pct)}%`, background: fill }} />}

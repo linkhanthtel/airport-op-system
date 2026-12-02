@@ -52,7 +52,7 @@ function ShiftTimeline({ day, shifts, staff, onEdit }) {
     <div ref={scroller} className="overflow-x-auto">
       <div className="min-w-[760px] p-4">
         <div className="flex">
-          <div className="sticky left-0 z-20 w-36 shrink-0 bg-white" />
+          <div className="sticky left-0 z-20 w-36 shrink-0 bg-surface" />
           <div className="relative h-4 flex-1 text-[10px] text-slate-400">
             {Array.from({ length: 13 }, (_, i) => (
               <span
@@ -67,7 +67,7 @@ function ShiftTimeline({ day, shifts, staff, onEdit }) {
         </div>
         {rows.map((s) => (
           <div key={s.id} className="flex items-center border-t border-slate-100 py-1.5">
-            <div className="sticky left-0 z-20 w-36 shrink-0 truncate bg-white pr-3 text-sm">
+            <div className="sticky left-0 z-20 w-36 shrink-0 truncate bg-surface pr-3 text-sm">
               {s.full_name}
               <div className="text-xs text-slate-400">{labelize(s.role)}</div>
             </div>

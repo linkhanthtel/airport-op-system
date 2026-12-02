@@ -42,7 +42,7 @@ export default function AnalyticsPage() {
               role="radio"
               aria-checked={days === d}
               onClick={() => setDays(d)}
-              className={`rounded-md px-3 py-1.5 text-sm whitespace-nowrap ${days === d ? 'bg-white font-medium shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+              className={`rounded-md px-3 py-1.5 text-sm whitespace-nowrap ${days === d ? 'bg-raised font-medium shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
             >
               {d} days
             </button>
@@ -53,7 +53,7 @@ export default function AnalyticsPage() {
       </div>
 
       {q.isLoading && <p className="text-slate-500">Loading analytics…</p>}
-      {q.isError && <p className="text-rose-600">{q.error.message}</p>}
+      {q.isError && <p className="text-rose-700">{q.error.message}</p>}
       {s && <AnalyticsBody s={s} period={period} loading={q.isPlaceholderData} />}
     </>
   )

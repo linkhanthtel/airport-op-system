@@ -53,7 +53,7 @@ export default function AutomationPage() {
               <li key={r.key} className="card p-4">
                 <h2 className="font-medium">{r.name}</h2>
                 <p className="mt-1 text-sm text-slate-600">{r.description}</p>
-                <p className={`mt-3 text-xs font-medium ${r.last_result < 0 ? 'text-rose-600' : 'text-slate-500'}`}>
+                <p className={`mt-3 text-xs font-medium ${r.last_result < 0 ? 'text-rose-700' : 'text-slate-500'}`}>
                   Last run: {resultText(r.last_result)}
                 </p>
               </li>

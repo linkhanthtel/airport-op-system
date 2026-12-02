@@ -74,7 +74,7 @@ export default function Heatmap({ rows, columns, describe, highlightColumn }) {
       </div>
       {tip && (
         <div
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-md border border-slate-200 bg-white px-2 py-1 text-xs whitespace-nowrap shadow-lg"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-md border border-slate-200 bg-surface px-2 py-1 text-xs whitespace-nowrap shadow-lg"
           style={{ left: tip.x, top: tip.y - 4 }}
           role="status"
         >

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
+import { ThemeSwitch } from '../theme/ThemeProvider'
 
 export default function LoginPage() {
   const { login } = useAuth()
@@ -22,8 +23,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-slate-900 to-sky-900 p-4">
-      <form onSubmit={submit} className="card w-full max-w-sm space-y-4 p-6 sm:p-8">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-gradient-to-br from-nav to-[#0c3654] p-4">
+      <form onSubmit={submit} className="card animate-page-in w-full max-w-sm space-y-4 p-6 sm:p-8">
         <div className="text-center">
           <h1 className="text-xl font-semibold">Airport Ops</h1>
           <p className="text-sm text-slate-500">Sign in to the operations console</p>
@@ -39,6 +40,7 @@ export default function LoginPage() {
         {error && <p className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
         <button className="btn-primary w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       </form>
+      <ThemeSwitch className="w-full max-w-56" />
     </div>
   )
 }

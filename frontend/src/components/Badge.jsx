@@ -48,7 +48,7 @@ export function StatusSelect({ value, options, onChange, disabled }) {
       className={`cursor-pointer rounded-full border-0 py-0.5 pr-6 pl-2 text-xs font-medium focus:ring-2 focus:ring-sky-300 focus:outline-none ${COLORS[value] ?? 'bg-slate-100'}`}
     >
       {options.map((o) => (
-        <option key={o.value} value={o.value} className="bg-white text-slate-900 no-underline">{labelize(o.value)}</option>
+        <option key={o.value} value={o.value} className="bg-surface text-slate-900 no-underline">{labelize(o.value)}</option>
       ))}
     </select>
   )
