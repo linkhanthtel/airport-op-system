@@ -35,7 +35,7 @@ function AITriage({ values, patch }) {
     )
 
   return (
-    <div className="rounded-md border border-sky-200 bg-sky-50/60 p-3">
+    <div className="rounded-md border border-brand-200 bg-brand-50/60 p-3">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-slate-700">AI can suggest the category, priority and next steps.</p>
         <button type="button" className="btn-secondary shrink-0" disabled={!canRun || triage.isPending} onClick={run}>
@@ -44,7 +44,7 @@ function AITriage({ values, patch }) {
       </div>
       {triage.isError && <p className="mt-2 text-sm text-rose-700">{triage.error.message}</p>}
       {r && (
-        <div className="mt-3 space-y-2 border-t border-sky-200 pt-3 text-sm">
+        <div className="mt-3 space-y-2 border-t border-brand-200 pt-3 text-sm">
           <p><span className="font-medium">Applied:</span> {labelize(r.category)}, {r.priority} priority. {r.rationale}</p>
           <p className="text-slate-700">{r.summary}</p>
           <ol className="list-decimal space-y-0.5 pl-5">
@@ -52,7 +52,7 @@ function AITriage({ values, patch }) {
           </ol>
           <button
             type="button"
-            className="text-sm font-medium text-sky-700 hover:underline"
+            className="text-sm font-medium text-brand-700 hover:underline"
             onClick={() => patch({
               description: [values.description, 'Next steps:', ...r.recommended_actions.map((a, i) => `${i + 1}. ${a}`)]
                 .filter(Boolean).join('\n'),

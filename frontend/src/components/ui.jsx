@@ -25,7 +25,7 @@ export function InlineSelect({ value, options, onChange, disabled }) {
       value={value}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
-      className="rounded border border-transparent bg-transparent py-0.5 text-sm hover:border-slate-300 focus:border-sky-500 focus:outline-none"
+      className="rounded border border-transparent bg-transparent py-0.5 text-sm hover:border-slate-300 focus:border-brand-500 focus:outline-none"
     >
       {options.map((o) => (
         <option key={o.value} value={o.value}>{o.label ?? o.value.replaceAll('_', ' ')}</option>

@@ -67,7 +67,7 @@ export default function AlertsPanel({ open, onClose }) {
                         <p className="mt-1 text-sm font-medium break-words">{n.title}</p>
                         {n.body && <p className="mt-0.5 text-sm break-words text-slate-600">{n.body}</p>}
                         <div className="mt-1 flex flex-wrap gap-x-3 text-xs">
-                          {n.link && <Link to={n.link} onClick={onClose} className="text-sky-700 hover:underline">Open</Link>}
+                          {n.link && <Link to={n.link} onClick={onClose} className="text-brand-700 hover:underline">Open</Link>}
                           {n.acknowledged_at && (
                             <span className="text-slate-500">
                               Acknowledged {n.acknowledged_by ? `by ${n.acknowledged_by.full_name}` : ''} {timeAgo(n.acknowledged_at)}

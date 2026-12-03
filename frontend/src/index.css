@@ -15,16 +15,30 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-canvas: var(--color-slate-50);
+  /* Brand accent: a calm, slightly desaturated blue for buttons, links,
+   * focus and selection. Status colours keep their own hues. */
+  --color-brand-50: oklch(97.2% 0.012 262);
+  --color-brand-100: oklch(93.8% 0.029 262);
+  --color-brand-200: oklch(88.6% 0.054 262);
+  --color-brand-300: oklch(80.5% 0.096 262);
+  --color-brand-400: oklch(69.5% 0.145 262);
+  --color-brand-500: oklch(60% 0.185 262);
+  --color-brand-600: oklch(52.5% 0.2 263);
+  --color-brand-700: oklch(46.5% 0.19 264);
+  --color-brand-800: oklch(40.5% 0.155 265);
+  --color-brand-900: oklch(35.5% 0.115 265);
+  --color-brand-950: oklch(26.5% 0.075 266);
+
+  --color-canvas: #f5f7fa;
   --color-surface: #ffffff;
   --color-raised: #ffffff;
-  --color-nav: #0f172a;
-  --color-nav-line: #1e293b;
-  --color-nav-hover: rgb(30 41 59 / 0.6);
-  --color-nav-active: #1e293b;
-  --color-nav-text: #cbd5e1;
-  --color-nav-muted: #94a3b8;
-  --color-scrim: rgb(2 6 23 / 0.45);
+  --color-nav: #111826;
+  --color-nav-line: #1f2937;
+  --color-nav-hover: rgb(31 41 55 / 0.7);
+  --color-nav-active: #1f2937;
+  --color-nav-text: #c9d1dc;
+  --color-nav-muted: #8d99a8;
+  --color-scrim: rgb(15 23 42 / 0.45);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -66,26 +80,37 @@
 
 .dark {
   color-scheme: dark;
-  --color-canvas: #0b1120;
-  --color-surface: #131b2e;
-  --color-raised: #26324a;
-  --color-nav: #080d19;
-  --color-nav-line: #1a2335;
-  --color-nav-hover: rgb(38 50 74 / 0.6);
-  --color-nav-active: #1f2a40;
-  --color-scrim: rgb(0 0 0 / 0.6);
+  /* Graphite neutrals with a faint cool cast: low glare, high legibility. */
+  --color-canvas: #0d1117;
+  --color-surface: #151b23;
+  --color-raised: #262d38;
+  --color-nav: #0a0e14;
+  --color-nav-line: #1b222c;
+  --color-nav-hover: rgb(38 45 56 / 0.7);
+  --color-nav-active: #1d2430;
+  --color-nav-text: #c3cbd5;
+  --color-nav-muted: #8b949e;
+  --color-scrim: rgb(1 4 9 / 0.65);
 
-  --color-slate-50: #0b1120;
-  --color-slate-100: #1a2335;
-  --color-slate-200: #253047;
-  --color-slate-300: #334059;
-  --color-slate-400: #6b7a92;
-  --color-slate-500: #93a1b6;
-  --color-slate-600: #aab6c7;
-  --color-slate-700: #c5cfdc;
-  --color-slate-800: #dde3ec;
-  --color-slate-900: #eef2f7;
+  --color-slate-50: #0d1117;
+  --color-slate-100: #1c222b;
+  --color-slate-200: #2a313c;
+  --color-slate-300: #3a424e;
+  --color-slate-400: #6e7681;
+  --color-slate-500: #8b949e;
+  --color-slate-600: #a3acb6;
+  --color-slate-700: #c3cbd3;
+  --color-slate-800: #dce2e8;
+  --color-slate-900: #eef1f5;
   --color-slate-950: #f8fafc;
+
+  --color-brand-50: color-mix(in oklab, oklch(60% 0.185 262) 14%, var(--color-surface));
+  --color-brand-100: color-mix(in oklab, oklch(60% 0.185 262) 24%, var(--color-surface));
+  --color-brand-200: color-mix(in oklab, oklch(60% 0.185 262) 40%, var(--color-surface));
+  --color-brand-700: oklch(80.5% 0.096 262);
+  --color-brand-800: oklch(88.6% 0.054 262);
+  --color-brand-900: oklch(93.8% 0.029 262);
+  --color-brand-950: oklch(97.2% 0.012 262);
     --color-sky-50: color-mix(in oklab, oklch(68.5% 0.169 237.323) 12%, var(--color-surface));
     --color-sky-100: color-mix(in oklab, oklch(68.5% 0.169 237.323) 22%, var(--color-surface));
     --color-sky-200: color-mix(in oklab, oklch(68.5% 0.169 237.323) 38%, var(--color-surface));
@@ -136,23 +161,23 @@
     --color-indigo-900: oklch(93% 0.034 272.788);
     --color-indigo-950: oklch(96.2% 0.018 272.314);
   /* Dark chart steps: categorical slots stepped for the dark surface and
-   * re-validated against #131b2e; the sequential ramp flips its anchor so
+   * re-validated against #151b23; the sequential ramp flips its anchor so
    * "more" is brighter. */
   --viz-s1: #338ced;
   --viz-s2: #e76624;
   --viz-s3: #00a888;
   --viz-seq-1: #1757ac; --viz-seq-2: #2370cd; --viz-seq-3: #257de0; --viz-seq-4: #338ced;
   --viz-seq-5: #6aabf1; --viz-seq-6: #9dc8f7; --viz-seq-7: #cce3fd;
-  --viz-primary: #eef2f7;
-  --viz-secondary: #9aa6b8;
-  --viz-grid: #253047;
-  --viz-axis: #3b4862;
-  --viz-muted: #6b7a92;
-  --viz-empty: #1c2538;
-  --viz-hover: #1c2538;
-  --viz-surface: #131b2e;
-  --viz-track: #1c3557;
-  --viz-track-off: #253047;
+  --viz-primary: #e6ebf1;
+  --viz-secondary: #8b949e;
+  --viz-grid: #2a313c;
+  --viz-axis: #3f4753;
+  --viz-muted: #6e7681;
+  --viz-empty: #1f2630;
+  --viz-hover: #1c222b;
+  --viz-surface: #151b23;
+  --viz-track: #1a3050;
+  --viz-track-off: #2a313c;
   --viz-success: #4ade80;
   --viz-danger: #fb7185;
 }
@@ -198,14 +223,14 @@ html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
  * (Tailwind v4: @utility so they can be composed via @apply) */
 @utility input {
   @apply w-full rounded-md border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 shadow-sm transition-colors
-    placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none disabled:bg-slate-100;
+    placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none disabled:bg-slate-100;
 }
 @utility btn {
   @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium
     transition duration-150 select-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100
-    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500;
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500;
 }
-@utility btn-primary { @apply btn bg-sky-600 text-white hover:bg-sky-700 dark:hover:bg-sky-500; }
+@utility btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700 dark:hover:bg-brand-500; }
 @utility btn-secondary { @apply btn border border-slate-300 bg-surface text-slate-700 hover:bg-slate-50 dark:hover:bg-slate-100; }
 @utility btn-danger { @apply btn text-rose-700 hover:bg-rose-50; }
 @utility btn-ghost { @apply btn text-slate-600 hover:bg-slate-100; }

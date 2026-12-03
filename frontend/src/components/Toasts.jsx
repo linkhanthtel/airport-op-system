@@ -21,7 +21,7 @@ export default function Toasts() {
           {t.body && <p className="mt-0.5 line-clamp-2 text-sm text-slate-600">{t.body}</p>}
           <div className="mt-2 flex gap-3 text-sm">
             {t.link && (
-              <button className="font-medium text-sky-700 hover:underline" onClick={() => { navigate(t.link); dismiss(t.id) }}>View</button>
+              <button className="font-medium text-brand-700 hover:underline" onClick={() => { navigate(t.link); dismiss(t.id) }}>View</button>
             )}
             <button className="text-slate-500 hover:text-slate-800" onClick={() => dismiss(t.id)}>Dismiss</button>
           </div>

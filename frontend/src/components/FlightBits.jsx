@@ -1,7 +1,7 @@
 import { directionLabel, fmtTime } from '../lib/format'
 
 export function DirectionTag({ direction }) {
-  const tone = direction === 'arrival' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-sky-50 text-sky-700 ring-sky-200'
+  const tone = direction === 'arrival' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-brand-50 text-brand-700 ring-brand-200'
   return (
     <span
       title={direction === 'arrival' ? 'Arrival' : 'Departure'}

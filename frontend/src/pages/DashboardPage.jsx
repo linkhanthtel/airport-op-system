@@ -16,7 +16,7 @@ import { fmtDay, fmtTime, hourLabel, labelize } from '../lib/format'
 
 function Stat({ label, value, hint, to, tone = 'text-slate-900' }) {
   return (
-    <Link to={to} className="card block p-4 transition hover:border-sky-300 hover:shadow sm:p-5">
+    <Link to={to} className="card block p-4 transition hover:border-brand-300 hover:shadow sm:p-5">
       <div className="text-[11px] font-medium tracking-wide text-slate-500 uppercase sm:text-xs">{label}</div>
       <div className={`mt-1 text-2xl font-semibold tabular-nums sm:mt-2 sm:text-3xl ${tone}`}>{value}</div>
       {hint && <div className="mt-1 truncate text-xs text-slate-500">{hint}</div>}
@@ -97,7 +97,7 @@ function PerformanceRow() {
     <div className="mt-6">
       <div className="mb-3 flex items-baseline justify-between">
         <h2 className="text-sm font-semibold tracking-wide text-slate-500 uppercase">Last 7 days</h2>
-        <Link to="/analytics" className="text-sm text-sky-700 hover:underline">Open analytics</Link>
+        <Link to="/analytics" className="text-sm text-brand-700 hover:underline">Open analytics</Link>
       </div>
       <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <StatTile
@@ -170,7 +170,7 @@ function TodayCharts() {
         <MeterList rows={busiest.map((g) => ({
           label: `Gate ${g.gate}`, pct: g.utilisation_pct, detail: `${g.flights} flights, ${Math.round(g.occupied_minutes / 60 * 10) / 10} h occupied`,
         }))} />
-        <Link to="/gates" className="mt-4 inline-block text-sm text-sky-700 hover:underline">All gates</Link>
+        <Link to="/gates" className="mt-4 inline-block text-sm text-brand-700 hover:underline">All gates</Link>
       </ChartCard>
     </div>
   )
@@ -225,7 +225,7 @@ export default function DashboardPage() {
         <div className="card min-w-0 xl:col-span-3">
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 sm:px-5">
             <h2 className="font-medium">Upcoming movements</h2>
-            <Link to="/flights" className="text-sm text-sky-700 hover:underline">All flights</Link>
+            <Link to="/flights" className="text-sm text-brand-700 hover:underline">All flights</Link>
           </div>
           <ul className="divide-y divide-slate-100">
             {d.upcoming_flights.map((f) => (
@@ -247,7 +247,7 @@ export default function DashboardPage() {
         <div className="card min-w-0 xl:col-span-2">
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 sm:px-5">
             <h2 className="font-medium">Open incidents</h2>
-            <Link to="/incidents" className="text-sm text-sky-700 hover:underline">All incidents</Link>
+            <Link to="/incidents" className="text-sm text-brand-700 hover:underline">All incidents</Link>
           </div>
           <ul className="divide-y divide-slate-100">
             {d.recent_incidents.map((i) => (

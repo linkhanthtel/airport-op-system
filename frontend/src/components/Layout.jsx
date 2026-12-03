@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { useLive } from '../live/LiveProvider'
-import { ThemeSwitch, useTheme } from '../theme/ThemeProvider'
+import { ThemeSwitch, ThemeToggle } from '../theme/ThemeProvider'
 import usePresence from '../lib/usePresence'
 import useOverlay from '../lib/useOverlay'
 import AlertsPanel, { useAlertCount } from './AlertsPanel'
@@ -32,7 +32,7 @@ function Nav({ groups, onNavigate }) {
                 end={n.to === '/'}
                 onClick={onNavigate}
                 className={({ isActive }) =>
-                  `relative block rounded-md px-3 py-2 text-sm transition-colors duration-200 before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-sky-400 before:transition-transform before:duration-200 ${
+                  `relative block rounded-md px-3 py-2 text-sm transition-colors duration-200 before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-400 before:transition-transform before:duration-200 ${
                     isActive
                       ? 'bg-nav-active font-medium text-white before:scale-y-100'
                       : 'text-nav-text before:scale-y-0 hover:bg-nav-hover hover:text-white'
@@ -64,7 +64,10 @@ function SearchButton({ onClick, className = '' }) {
 function UserBox({ user, logout }) {
   return (
     <div className="space-y-3 border-t border-nav-line p-4 text-sm">
-      <ThemeSwitch />
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs text-nav-muted">Theme</span>
+        <ThemeSwitch />
+      </div>
       <div>
         <div className="truncate font-medium text-white">{user?.full_name}</div>
         <div className="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-nav-muted">
@@ -110,14 +113,14 @@ function Drawer({ open, onClose, groups, user, logout, onSearch }) {
 function TabBar({ onMore, moreActive }) {
   const tabs = TAB_PATHS.map((p) => ALL_PAGES.find((x) => x.to === p))
   const tab = 'relative flex flex-1 flex-col items-center justify-center py-2.5 text-xs transition-colors duration-200'
-  const marker = 'absolute inset-x-4 top-0 h-0.5 rounded-full bg-sky-600 transition-transform duration-300'
+  const marker = 'absolute inset-x-4 top-0 h-0.5 rounded-full bg-brand-600 transition-transform duration-300'
   return (
     <nav
       aria-label="Quick"
       className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       {tabs.map((t) => (
-        <NavLink key={t.to} to={t.to} end={t.to === '/'} className={({ isActive }) => `${tab} ${isActive ? 'font-semibold text-sky-700' : 'text-slate-500'}`}>
+        <NavLink key={t.to} to={t.to} end={t.to === '/'} className={({ isActive }) => `${tab} ${isActive ? 'font-semibold text-brand-700' : 'text-slate-500'}`}>
           {({ isActive }) => (
             <>
               <span className={`${marker} ${isActive ? 'scale-x-100' : 'scale-x-0'}`} />
@@ -126,7 +129,7 @@ function TabBar({ onMore, moreActive }) {
           )}
         </NavLink>
       ))}
-      <button onClick={onMore} className={`${tab} ${moreActive ? 'font-semibold text-sky-700' : 'text-slate-500'}`}>
+      <button onClick={onMore} className={`${tab} ${moreActive ? 'font-semibold text-brand-700' : 'text-slate-500'}`}>
         <span className={`${marker} ${moreActive ? 'scale-x-100' : 'scale-x-0'}`} />
         More
       </button>
@@ -137,7 +140,6 @@ function TabBar({ onMore, moreActive }) {
 export default function Layout() {
   const { user, logout, isAdmin } = useAuth()
   const { status } = useLive()
-  const { resolved, toggle } = useTheme()
   const { data: alertCount = 0 } = useAlertCount()
   const [menuOpen, setMenuOpen] = useState(false)
   const [alertsOpen, setAlertsOpen] = useState(false)
@@ -163,7 +165,7 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-dvh">
-      <a href="#main" className="sr-only z-[70] rounded-md bg-sky-600 px-3 py-2 text-sm text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+      <a href="#main" className="sr-only z-[70] rounded-md bg-brand-600 px-3 py-2 text-sm text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to content
       </a>
 
@@ -193,13 +195,7 @@ export default function Layout() {
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <button className="btn-ghost hidden px-2.5 py-1.5 sm:inline-flex lg:hidden" onClick={openPalette}>Go to</button>
             <span className={`text-xs font-medium transition-colors duration-300 ${statusTone}`} title="Real-time connection">{statusLabel}</span>
-            <button
-              className="btn-ghost hidden px-2.5 py-1.5 sm:inline-flex"
-              onClick={toggle}
-              aria-label={`Switch to ${resolved === 'dark' ? 'light' : 'dark'} theme`}
-            >
-              {resolved === 'dark' ? 'Light' : 'Dark'}
-            </button>
+            <ThemeToggle />
             <button className="btn-secondary px-3 py-1.5" onClick={openAlerts}>
               Alerts
               {alertCount > 0 && (

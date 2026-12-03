@@ -35,5 +35,5 @@ export default function StatTile({ label, value, sub, delta, trend, to }) {
     </>
   )
   const cls = 'card block min-w-0 p-4 sm:p-5'
-  return to ? <Link to={to} className={`${cls} transition hover:border-sky-300 hover:shadow`}>{body}</Link> : <div className={cls}>{body}</div>
+  return to ? <Link to={to} className={`${cls} transition hover:border-brand-300 hover:shadow`}>{body}</Link> : <div className={cls}>{body}</div>
 }

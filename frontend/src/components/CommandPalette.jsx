@@ -65,7 +65,6 @@ export default function CommandPalette({ open, onClose, onOpenAlerts }) {
       resolved === 'dark'
         ? { id: 'light', label: 'Switch to light theme', keywords: 'appearance mode colour color', run: () => setTheme('light') }
         : { id: 'dark', label: 'Switch to dark theme', keywords: 'appearance mode night colour color', run: () => setTheme('dark') },
-      { id: 'system', label: 'Match the system theme', keywords: 'appearance mode auto', run: () => setTheme('system') },
       { id: 'logout', label: 'Sign out', keywords: 'log out logout exit', run: logout },
     ].map((a) => ({ ...a, group: 'Actions' }))
     const q = query.trim().toLowerCase()
@@ -132,10 +131,10 @@ export default function CommandPalette({ open, onClose, onOpenAlerts }) {
                   aria-selected={i === active}
                   onMouseMove={() => setActive(i)}
                   onClick={() => choose(it)}
-                  className={`cursor-pointer rounded-md px-3 py-2 transition-colors duration-100 ${i === active ? 'bg-sky-50 text-sky-800' : 'text-slate-700'}`}
+                  className={`cursor-pointer rounded-md px-3 py-2 transition-colors duration-100 ${i === active ? 'bg-brand-50 text-brand-800' : 'text-slate-700'}`}
                 >
                   <div className="text-sm font-medium">{it.label}</div>
-                  {it.hint && <div className={`truncate text-xs ${i === active ? 'text-sky-700' : 'text-slate-500'}`}>{it.hint}</div>}
+                  {it.hint && <div className={`truncate text-xs ${i === active ? 'text-brand-700' : 'text-slate-500'}`}>{it.hint}</div>}
                 </div>
               </li>
             )
