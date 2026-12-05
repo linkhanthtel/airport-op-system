@@ -102,12 +102,11 @@ The interface uses text labels, with no emoji. The only icons are the small sun 
 - **Menu:** the sidebar is grouped into Overview, Operations and System. The header shows where you are, and the browser tab is named after the page.
 - **Themes:** Light or Dark (light by default). Choose one with the sun and moon switch in the sidebar, the menu or on the sign-in page; the icon button in the header switches between light and dark. The buttons have screen-reader labels and hover titles.
 - **Colours:**
-  - Light theme: cool grays on a soft off-white background.
-  - Dark theme: graphite grays chosen for low glare.
-  - Both share one calm blue accent (`brand-*` in `index.css`) for buttons, links, focus and selection.
-  - Status colours (delayed, critical and so on) keep their own hues. The choice is saved in the browser and applied before the page first paints, so it never flashes the wrong theme.
-- **How dark mode works:** `src/index.css` remaps the colour variables under the `dark` class on `<html>`. The neutral scale is inverted, and tinted backgrounds and dark text steps of each hue are swapped for their dark counterparts. Components keep their ordinary Tailwind classes. Cards use `bg-surface`, and the sidebar uses `nav-*` colours that stay dark in both themes.
-- **Charts in dark mode:** chart colours are CSS variables (`--viz-*`) with their own dark steps, validated against the dark card colour. The heatmap scale flips so higher values are brighter.
+  - Light theme: cool grays on a soft off-white background, with a white sidebar and a calm blue accent (`brand-*` in `index.css`).
+  - Dark theme: Solarized Dark. Backgrounds use base03 and base02, text uses base0 to base2, and Tailwind's hues are swapped for the Solarized accents. The blue accent becomes Solarized blue.
+  - Status colours (delayed, critical and so on) keep their meaning in both themes. The choice is saved in the browser and applied before the page first paints, so it never flashes the wrong theme.
+- **How dark mode works:** `src/index.css` remaps the colour variables under the `dark` class on `<html>`. The neutral scale is inverted, and tinted backgrounds and dark text steps of each hue are swapped for their dark counterparts. Components keep their ordinary Tailwind classes. Cards use `bg-surface`, and the sidebar uses its own `nav-*` colours in each theme.
+- **Charts in dark mode:** chart colours are CSS variables (`--viz-*`). In dark mode the series use Solarized blue, yellow and magenta, which were validated against the Solarized background. The heatmap scale flips so higher values are brighter.
 - **Motion:**
   - Switching theme cross-fades the page.
   - Pages fade in.

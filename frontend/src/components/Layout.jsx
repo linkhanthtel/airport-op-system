@@ -32,10 +32,10 @@ function Nav({ groups, onNavigate }) {
                 end={n.to === '/'}
                 onClick={onNavigate}
                 className={({ isActive }) =>
-                  `relative block rounded-md px-3 py-2 text-sm transition-colors duration-200 before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-400 before:transition-transform before:duration-200 ${
+                  `relative block rounded-md px-3 py-2 text-sm transition-colors duration-200 before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-600 before:transition-transform before:duration-200 ${
                     isActive
-                      ? 'bg-nav-active font-medium text-white before:scale-y-100'
-                      : 'text-nav-text before:scale-y-0 hover:bg-nav-hover hover:text-white'
+                      ? 'bg-nav-active font-medium text-nav-current before:scale-y-100'
+                      : 'text-nav-text before:scale-y-0 hover:bg-nav-hover hover:text-nav-strong'
                   }`
                 }
               >
@@ -53,7 +53,7 @@ function SearchButton({ onClick, className = '' }) {
   return (
     <button
       onClick={onClick}
-      className={`flex w-full items-center justify-between gap-3 rounded-md border border-nav-line bg-nav-line/50 px-3 py-2 text-left text-sm text-nav-muted transition-colors hover:border-nav-muted/40 hover:text-white ${className}`}
+      className={`flex w-full items-center justify-between gap-3 rounded-md border border-nav-line bg-nav-line/50 px-3 py-2 text-left text-sm text-nav-muted transition-colors hover:border-nav-muted/40 hover:text-nav-strong ${className}`}
     >
       <span>Go to…</span>
       <kbd className="hidden rounded border border-nav-muted/30 px-1.5 font-sans text-[11px] lg:inline">{SHORTCUT_LABEL}</kbd>
@@ -69,18 +69,18 @@ function UserBox({ user, logout }) {
         <ThemeSwitch />
       </div>
       <div>
-        <div className="truncate font-medium text-white">{user?.full_name}</div>
+        <div className="truncate font-medium text-nav-strong">{user?.full_name}</div>
         <div className="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-nav-muted">
           <span className="truncate">{user?.email}</span> <Badge value={user?.role} />
         </div>
       </div>
-      <button onClick={logout} className="text-xs text-nav-muted transition-colors hover:text-white">Sign out</button>
+      <button onClick={logout} className="text-xs text-nav-muted transition-colors hover:text-nav-strong">Sign out</button>
     </div>
   )
 }
 
 function Brand() {
-  return <span className="text-lg font-semibold tracking-tight text-white">Airport Ops</span>
+  return <span className="text-lg font-semibold tracking-tight text-nav-strong">Airport Ops</span>
 }
 
 function Drawer({ open, onClose, groups, user, logout, onSearch }) {
@@ -97,7 +97,7 @@ function Drawer({ open, onClose, groups, user, logout, onSearch }) {
       <aside ref={panel} data-state={state} className="slide-left absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-nav pt-[env(safe-area-inset-top)] shadow-2xl">
         <div className="flex items-center justify-between px-5 py-4">
           <Brand />
-          <button className="rounded px-2 py-1 text-sm text-nav-text transition-colors hover:text-white" onClick={onClose}>Close</button>
+          <button className="rounded px-2 py-1 text-sm text-nav-text transition-colors hover:text-nav-strong" onClick={onClose}>Close</button>
         </div>
         <div className="px-3 pb-4">
           <SearchButton onClick={() => { onClose(); onSearch() }} />
@@ -170,7 +170,7 @@ export default function Layout() {
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-nav lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-nav-line bg-nav lg:flex">
         <div className="px-5 pt-5 pb-4"><Brand /></div>
         <div className="px-3 pb-4"><SearchButton onClick={openPalette} /></div>
         <Nav groups={groups} />

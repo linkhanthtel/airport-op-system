@@ -16,7 +16,7 @@ const readTheme = () => (localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light'
 
 function apply(theme) {
   document.documentElement.classList.toggle('dark', theme === 'dark')
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0d1117' : '#f5f7fa')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#002b36' : '#f5f7fa')
 }
 
 /** Run a DOM-changing callback with a cross-fade, or a colour transition as a fallback. */
@@ -69,8 +69,8 @@ export const THEME_OPTIONS = [
 export function ThemeSwitch({ className = '', tone = 'nav' }) {
   const { theme, setTheme } = useTheme()
   const track = tone === 'nav' ? 'bg-nav-line' : 'bg-slate-100'
-  const on = tone === 'nav' ? 'bg-nav-active text-white shadow-sm' : 'bg-raised text-slate-900 shadow-sm'
-  const off = tone === 'nav' ? 'text-nav-muted hover:text-white' : 'text-slate-500 hover:text-slate-900'
+  const on = tone === 'nav' ? 'bg-nav-raised text-nav-strong shadow-sm' : 'bg-raised text-slate-900 shadow-sm'
+  const off = tone === 'nav' ? 'text-nav-muted hover:text-nav-strong' : 'text-slate-500 hover:text-slate-900'
   return (
     <div role="radiogroup" aria-label="Theme" className={`inline-flex rounded-lg p-0.5 ${track} ${className}`}>
       {THEME_OPTIONS.map(({ value, label, Icon }) => (
