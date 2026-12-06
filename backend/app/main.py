@@ -5,7 +5,7 @@ from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 import app.realtime.db_events  # noqa: F401  (registers commit hooks for live updates)
-from app.api.routes import ai, analytics, auth, automation, dashboard, flights, gates, incidents, notifications, staff
+from app.api.routes import ai, analytics, auth, automation, dashboard, flights, gates, incidents, map, notifications, staff
 from app.core.config import settings
 from app.realtime import ws
 from app.services.automation import runner
@@ -34,7 +34,7 @@ app.add_middleware(
 )
 
 api = APIRouter(prefix="/api")
-for module in (auth, dashboard, analytics, flights, gates, staff, incidents, notifications, automation, ai, ws):
+for module in (auth, dashboard, analytics, map, flights, gates, staff, incidents, notifications, automation, ai, ws):
     api.include_router(module.router)
 app.include_router(api)
 

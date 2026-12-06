@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../api/client'
@@ -13,6 +14,8 @@ import Badge from '../components/Badge'
 import { DirectionTag, FlightTime } from '../components/FlightBits'
 import { PageHeader } from '../components/ui'
 import { fmtDay, fmtTime, hourLabel, labelize } from '../lib/format'
+
+const LiveMiniMap = lazy(() => import('../components/map/LiveMiniMap'))
 
 function Stat({ label, value, hint, to, tone = 'text-slate-900' }) {
   return (
@@ -202,6 +205,11 @@ export default function DashboardPage() {
       <PerformanceRow />
 
       <TodayCharts />
+      <div className="mt-6">
+        <Suspense fallback={<div className="card h-80 animate-pulse" />}>
+          <LiveMiniMap />
+        </Suspense>
+      </div>
 
       <div className="card mt-6 p-4 sm:p-5">
         <div className="mb-3 text-sm font-medium">Today's flights by status</div>

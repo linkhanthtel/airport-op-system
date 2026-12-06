@@ -11,6 +11,7 @@ export const NAV_GROUPS = [
     label: 'Operations',
     items: [
       { to: '/flights', label: 'Flights', hint: 'Schedule, status and gate assignments', keywords: 'arrivals departures schedule delays' },
+      { to: '/map', label: 'Route map', short: 'Map', hint: 'Airlines, routes and aircraft in the air', keywords: 'map airlines routes planes aircraft live tracking replay' },
       { to: '/gates', label: 'Gates and stands', short: 'Gates', hint: 'Gate status and utilisation', keywords: 'stands terminal utilization' },
       { to: '/staff', label: 'Staff and shifts', short: 'Staff', hint: 'Roster, shift timeline and coverage', keywords: 'roster people crew coverage' },
       { to: '/incidents', label: 'Incidents', hint: 'Reported problems and tasks', keywords: 'issues tasks problems triage' },

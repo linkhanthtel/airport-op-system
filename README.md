@@ -67,6 +67,28 @@ Compose starts three services:
   - KPI tiles: flights, on-time rate, average delay, cancellations, incidents reported and time to resolve. Each tile shows its trend and the change versus the previous period.
   - Charts: daily flights by outcome, on-time rate, delay by airline, delay by hour of day, busiest routes, incidents per day, and incidents by category.
   - Every chart has a hover tooltip, a table view and CSV export.
+- **Route map**
+  - **A 3D globe of the route network.**
+    - The view flies in from space and is seen at a tilt, so the Earth's curve shows.
+    - Drag to turn it. There are buttons to zoom, return to the network, or show the whole globe (which turns slowly).
+    - Routes are drawn on the ground, thicker for busier routes. Data comes from `/api/map/network?days=N`.
+  - **Aircraft in the air.**
+    - Each is drawn in yellow on an arc that rises above the surface, with a shadow on the ground.
+    - Each has a dotted track: the part already flown is bright, and the rest is faint and flows towards the destination.
+    - Selecting an aircraft turns the globe towards it.
+  - **Live** follows the current time. **Replay today** plays the day as a time-lapse, with a time slider and speed control.
+  - **Tables:** the "In the air" list and the routes table appear in their own cards below the globe. The routes table can be downloaded as a CSV file.
+  - **Airline cards:** flights, on-time rate, average delay and destinations. Select an airline to show only its routes and aircraft.
+  - **Dashboard:** a compact globe, plus a separate table of the flights in the air.
+  - **How positions are worked out:**
+    - Airport coordinates are in `app/services/airports.py`. Flights refer to airports as "City (IATA)".
+    - Flight time is estimated from distance: about 780 km/h, plus 25 minutes for climb and descent.
+    - Departures take off at their estimated time, and arrivals land at theirs.
+    - Airports with no coordinates on file are listed under the map instead of being guessed.
+  - **Drawing:**
+    - The globe's surface is drawn on a canvas: country outlines from Natural Earth (via `world-atlas`), at a coarser scale while it moves and finer at rest.
+    - Routes, airports and aircraft are an SVG layer on top, so they can be hovered, tapped and reached with the keyboard.
+    - No outside map service is used, and the map loads only when first shown.
 - **Flights**
   - Filter and search; change a flight's status from the list.
   - Gate assignments are checked: a gate can't be double-booked or used while it's out of service.
@@ -94,7 +116,7 @@ The interface works on phones, tablets and desktops:
 - Tables become cards.
 - Forms open as bottom sheets on phones.
 
-The interface uses text labels, with no emoji. The only icons are the small sun and moon on the theme controls.
+The interface uses text labels, with no emoji. The only icon-like shapes are the sun and moon on the theme controls, and the aircraft on the route map.
 
 ### Navigation and themes
 
@@ -186,10 +208,11 @@ backend/app/
   db/          SQLAlchemy base (naming convention), engine/session
   models/      SQLAlchemy models and enums
   schemas/     Pydantic request/response models
-  services/    scheduling rules, notifications, channels, automation, ai
+  services/    scheduling rules, notifications, channels, automation, ai,
+               analytics, airports (coordinates), network (route map data)
   realtime/    in-process broker, commit hooks, WebSocket endpoint
-  api/routes/  auth, dashboard, flights, gates, staff, incidents,
-               notifications, automation, ai
+  api/routes/  auth, dashboard, analytics, map, flights, gates, staff,
+               incidents, notifications, automation, ai
 frontend/src/
   api/         fetch client, React Query hooks, AI hooks
   live/        WebSocket provider (live updates and alert pop-ups)

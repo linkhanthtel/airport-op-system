@@ -98,7 +98,7 @@ def period_summary(db: Session, days: int, today: date | None = None) -> dict:
             "incidents_resolved": len(resolved(d0, d1)),
         })
 
-    # --- breakdowns (current period) -----------------------------------------
+    # --- breakdowns (current period) ----------------------------------------
     completed = [f for f in cur_f if f.status in COMPLETED]
     by_airline: dict[str, list[float]] = defaultdict(list)
     by_hour: dict[int, list[float]] = defaultdict(list)

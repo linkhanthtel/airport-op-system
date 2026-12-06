@@ -80,6 +80,25 @@
   --viz-track-off: #eeeeee;
   --viz-success: #006c10;
   --viz-danger: #b42323;
+  /* flight globe */
+  --map-space-1: #ffffff;
+  --map-space-2: #e6edf5;
+  --map-water: #c9dcee;
+  --map-water-hi: #eef5fc;
+  --map-land: #fbfcfd;
+  --map-border: #b9c6d4;
+  --map-graticule: rgb(71 85 105 / 0.13);
+  --map-limb: rgb(15 23 42 / 0.22);
+  --map-glow: rgb(37 125 224 / 0.28);
+  --map-glow-end: rgb(37 125 224 / 0);
+  --map-airport: #64748b;
+  --map-home: #101828;
+  --map-plane: #facc15;
+  --map-plane-edge: #713f12;
+  --map-track: #a16207;
+  --map-shadow: rgb(15 23 42 / 0.28);
+  --map-label: #1e293b;
+  --map-halo: #ffffff;
 }
 
 .dark {
@@ -225,6 +244,24 @@
   --viz-track-off: #0e4553;
   --viz-success: #a0b52a;
   --viz-danger: #f2615c;
+  --map-space-1: #00303b;
+  --map-space-2: #00141a;
+  --map-water: #00222b;
+  --map-water-hi: #0a4554;
+  --map-land: #0e4a58;
+  --map-border: #2a6b7a;
+  --map-graticule: rgb(147 161 161 / 0.1);
+  --map-limb: rgb(0 0 0 / 0.5);
+  --map-glow: rgb(38 139 210 / 0.32);
+  --map-glow-end: rgb(38 139 210 / 0);
+  --map-airport: #93a1a1;
+  --map-home: #eee8d5;
+  --map-plane: #f7c948;
+  --map-plane-edge: #002b36;
+  --map-track: #e3b52a;
+  --map-shadow: rgb(0 0 0 / 0.55);
+  --map-label: #eee8d5;
+  --map-halo: #002b36;
 }
 
 /* -------------------------------------------------------- Base and motion */
@@ -238,6 +275,16 @@ body { -webkit-tap-highlight-color: transparent; }
 html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
   transition: background-color 250ms ease, border-color 250ms ease, color 250ms ease, fill 250ms ease !important;
 }
+
+/* Flight globe: dotted tracks flow towards the destination; the home
+ * airport and a selected aircraft pulse. */
+@keyframes map-flow { to { stroke-dashoffset: -11.2; } }
+.map-flow { animation: map-flow 1s linear infinite; }
+@keyframes map-pulse {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.map-pulse { animation: map-pulse 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 
 /* Enter/exit transitions for overlays. Elements carry data-state="open" or
  * "closed"; usePresence keeps them mounted until the exit has played. */

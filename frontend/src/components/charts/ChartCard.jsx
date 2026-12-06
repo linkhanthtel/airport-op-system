@@ -34,9 +34,9 @@ export default function ChartCard({ title, subtitle, legend, table, loading, cla
   )
 }
 
-function DataTable({ columns, rows }) {
+export function DataTable({ columns, rows, maxHeight = 'max-h-80' }) {
   return (
-    <div className="max-h-80 overflow-auto rounded border border-slate-100">
+    <div className={`${maxHeight} overflow-auto rounded border border-slate-100`}>
       <table className="w-full text-sm">
         <thead className="sticky top-0 bg-slate-50">
           <tr>
