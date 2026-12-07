@@ -9,6 +9,8 @@ Airport operations console covering flights, gates and stands, staff and shifts,
 | Database | SQLite for local development; PostgreSQL in Docker or production          |
 | AI       | Claude (`claude-opus-5-5`) through the Anthropic Python SDK               |
 
+For a plain-language guide to every page and everyday routines, see the [user guide](docs/USER_GUIDE.md).
+
 ## Running locally (SQLite)
 
 **Backend** (http://localhost:8000; API docs at `/docs`)
