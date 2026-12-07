@@ -16,7 +16,7 @@ const readTheme = () => (localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light'
 
 function apply(theme) {
   document.documentElement.classList.toggle('dark', theme === 'dark')
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#002b36' : '#f5f7fa')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#1e1e1e' : '#f5f7fa')
 }
 
 /** Run a DOM-changing callback with a cross-fade, or a colour transition as a fallback. */
