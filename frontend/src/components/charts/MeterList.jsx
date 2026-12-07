@@ -6,11 +6,12 @@ const FILL = SERIES[0]
 /**
  * One ratio per row against its limit. Severity shows in the fill colour AND
  * a text label, never colour alone.
- * rows: [{ label, pct, detail, disabledText? }]
+ * rows: [{ label, pct, detail, display?, disabledText? }]
+ * levelText names the warning and critical states in words.
  */
-export default function MeterList({ rows, warnAt = 60, criticalAt = 80 }) {
+export default function MeterList({ rows, warnAt = 60, criticalAt = 80, levelText = { warning: 'Busy', critical: 'Very busy' }, className = 'sm:grid-cols-2' }) {
   return (
-    <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+    <ul className={`grid gap-x-8 gap-y-3 ${className}`}>
       {rows.map((r) => {
         const level = r.pct >= criticalAt ? 'critical' : r.pct >= warnAt ? 'warning' : null
         const fill = level ? STATUS[level] : FILL
@@ -19,8 +20,8 @@ export default function MeterList({ rows, warnAt = 60, criticalAt = 80 }) {
             <div className="flex items-baseline justify-between gap-2 text-sm">
               <span className="truncate font-medium">{r.label}</span>
               <span className="shrink-0 tabular-nums">
-                {r.disabledText ?? `${Math.round(r.pct)}%`}
-                {level && <span className="ml-1.5 text-xs font-medium text-slate-600">{level === 'critical' ? 'Very busy' : 'Busy'}</span>}
+                {r.disabledText ?? r.display ?? `${Math.round(r.pct)}%`}
+                {level && <span className="ml-1.5 text-xs font-medium text-slate-600">{levelText[level]}</span>}
               </span>
             </div>
             <div

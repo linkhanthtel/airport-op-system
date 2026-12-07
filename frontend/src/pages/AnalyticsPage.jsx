@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { change, pctChange, useAnalyticsSummary } from '../api/analytics'
+import { useSearchParams } from 'react-router-dom'
+import { change, pctChange, useAnalyticsSummary, useInsights } from '../api/analytics'
 import BarList from '../components/charts/BarList'
 import ChartCard from '../components/charts/ChartCard'
 import ColumnChart from '../components/charts/ColumnChart'
@@ -9,6 +9,10 @@ import StatTile from '../components/charts/StatTile'
 import { SERIES, fmtNumber } from '../components/charts/theme'
 import { PageHeader } from '../components/ui'
 import { fmtDay, hourLabel, labelize } from '../lib/format'
+import AirsideTab from './analytics/AirsideTab'
+import FlightsTab from './analytics/FlightsTab'
+import PassengersTab from './analytics/PassengersTab'
+import TerminalTab from './analytics/TerminalTab'
 
 const RANGES = [7, 14, 30, 90]
 
@@ -22,15 +26,35 @@ const INCIDENT_SERIES = [
   { key: 'incidents_resolved', label: 'Resolved', color: SERIES[1] },
 ]
 
+const TABS = [
+  { key: 'overview', label: 'Overview', subtitle: 'Flight performance and incidents, compared with the period before.' },
+  { key: 'flights', label: 'Flights and delays', subtitle: 'How late flights ran, why, and when delays build up.' },
+  { key: 'passengers', label: 'Passengers', subtitle: 'Passenger and baggage volumes, load factors and aircraft mix.' },
+  { key: 'airside', label: 'Airside', subtitle: 'Runway movements, taxi times and weather.' },
+  { key: 'terminal', label: 'Terminal', subtitle: 'Queue waits at check-in, security and immigration against targets.' },
+]
+const SECTION_TAB = { flights: FlightsTab, passengers: PassengersTab, airside: AirsideTab, terminal: TerminalTab }
+
 export default function AnalyticsPage() {
-  const [days, setDays] = useState(14)
-  const q = useAnalyticsSummary(days)
+  const [params, setParams] = useSearchParams()
+  const tab = TABS.find((t) => t.key === params.get('tab')) ?? TABS[0]
+  const days = RANGES.includes(Number(params.get('days'))) ? Number(params.get('days')) : 14
+  const update = (patch) => {
+    const next = new URLSearchParams(params)
+    Object.entries(patch).forEach(([k, v]) => next.set(k, v))
+    setParams(next, { replace: true })
+  }
+  const overview = useAnalyticsSummary(days)
+  const insights = useInsights(tab.key, days, { enabled: tab.key !== 'overview' })
+  const q = tab.key === 'overview' ? overview : insights
   const s = q.data
-  const period = `previous ${days} days`
+  const Body = SECTION_TAB[tab.key]
 
   return (
     <>
-      <PageHeader title="Analytics" subtitle="Flight performance and incidents over the selected period, compared with the period before." />
+      <PageHeader title="Analytics" subtitle={tab.subtitle} />
+
+      <Tabs tabs={TABS} current={tab.key} onChange={(key) => update({ tab: key })} />
 
       {/* One filter row scopes everything below it. */}
       <div className="mb-5 flex flex-wrap items-center gap-3">
@@ -41,7 +65,7 @@ export default function AnalyticsPage() {
               key={d}
               role="radio"
               aria-checked={days === d}
-              onClick={() => setDays(d)}
+              onClick={() => update({ days: d })}
               className={`rounded-md px-3 py-1.5 text-sm whitespace-nowrap ${days === d ? 'bg-raised font-medium shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
             >
               {d} days
@@ -52,10 +76,45 @@ export default function AnalyticsPage() {
         {q.isFetching && <span className="text-xs text-slate-400">Updating…</span>}
       </div>
 
-      {q.isLoading && <p className="text-slate-500">Loading analytics…</p>}
-      {q.isError && <p className="text-rose-700">{q.error.message}</p>}
-      {s && <AnalyticsBody s={s} period={period} loading={q.isPlaceholderData} />}
+      <div role="tabpanel" id={`panel-${tab.key}`} aria-labelledby={`tab-${tab.key}`}>
+        {q.isLoading && <p className="text-slate-500">Loading analytics…</p>}
+        {q.isError && <p className="text-rose-700">{q.error.message}</p>}
+        {s && (Body
+          ? <div className={`transition-opacity ${q.isPlaceholderData ? 'opacity-60' : ''}`}><Body s={s} loading={q.isPlaceholderData} /></div>
+          : <AnalyticsBody s={s} period={`previous ${days} days`} loading={q.isPlaceholderData} />)}
+      </div>
     </>
+  )
+}
+
+/** Text tabs that scroll sideways on narrow screens. Arrow keys move between them. */
+function Tabs({ tabs, current, onChange }) {
+  const onKey = (e) => {
+    const i = tabs.findIndex((t) => t.key === current)
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    if (!step) return
+    e.preventDefault()
+    const next = tabs[(i + step + tabs.length) % tabs.length]
+    onChange(next.key)
+    document.getElementById(`tab-${next.key}`)?.focus()
+  }
+  return (
+    <div className="-mx-4 mb-4 overflow-x-auto border-b border-slate-200 px-4 sm:mx-0 sm:px-0">
+      <div role="tablist" aria-label="Analytics sections" className="flex gap-1" onKeyDown={onKey}>
+        {tabs.map((t) => {
+          const on = t.key === current
+          return (
+            <button
+              key={t.key} id={`tab-${t.key}`} role="tab" aria-selected={on} aria-controls={`panel-${t.key}`} tabIndex={on ? 0 : -1}
+              onClick={() => onChange(t.key)}
+              className={`-mb-px border-b-2 px-3 py-2.5 text-sm whitespace-nowrap transition-colors ${on ? 'border-brand-600 font-medium text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
+            >
+              {t.label}
+            </button>
+          )
+        })}
+      </div>
+    </div>
   )
 }
 

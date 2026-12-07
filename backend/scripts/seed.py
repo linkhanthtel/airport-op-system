@@ -4,8 +4,9 @@
     python -m scripts.seed --reset    # wipe everything and seed again
 
 Creates users, gates, staff, a daily flight schedule for the last 30 days plus
-today (with realistic delays and cancellations), today's shifts, and incident
-history. Randomness is seeded, so every run produces the same history.
+today (with realistic delays and cancellations), today's shifts, incident
+history, and operational data: hourly weather, aircraft and passenger loads,
+runway and taxi times, delay causes and checkpoint queues (scripts/seed_ops.py). Randomness is seeded, so every run produces the same history.
 """
 
 import random
@@ -16,7 +17,7 @@ from sqlalchemy import delete, select
 
 from app.core.security import hash_password
 from app.db.session import SessionLocal
-from app.models import Flight, Gate, Incident, Notification, Shift, Staff, User
+from app.models import Flight, Gate, Incident, Notification, QueueSample, Shift, Staff, User, WeatherObservation
 from app.models.enums import (
     FlightDirection as D,
     FlightStatus as FS,
@@ -29,6 +30,7 @@ from app.models.enums import (
     UserRole,
 )
 from app.services.scheduling import gate_window
+from scripts.seed_ops import delay_for, fill_ops, queue_day, weather_day
 
 ADMIN_EMAIL = "admin@airport.local"
 ADMIN_PASSWORD = "admin12345"
@@ -110,7 +112,7 @@ INCIDENT_TEMPLATES = [
 
 
 def reset(db):
-    for model in (Notification, Incident, Shift, Flight, Staff, Gate, User):
+    for model in (Notification, Incident, Shift, QueueSample, WeatherObservation, Flight, Staff, Gate, User):
         db.execute(delete(model))
     db.commit()
 
@@ -137,12 +139,18 @@ def _delay(rng, airline):
     return rng.choice([0, 0, 0, 0, 5, 5, 10, 12])
 
 
-def build_day(day: date, now: datetime, gates, rng) -> list[Flight]:
+def build_day(day: date, now: datetime, gates, rng, weather=None) -> list[Flight]:
     allocator = GateAllocator(gates)
+    weather = {w.observed_at.hour: w for w in (weather or [])}
+    per_hour = {}
+    for _, _, _, _, hhmm in SCHEDULE:
+        per_hour[int(hhmm[:2])] = per_hour.get(int(hhmm[:2]), 0) + 1
     flights = []
     for number, airline, direction, other, hhmm in SCHEDULE:
         sched = datetime.combine(day, time.fromisoformat(hhmm))
-        delay = _delay(rng, airline)
+        obs = weather.get(sched.hour)
+        turnaround = rng.choice([35, 40, 45, 50, 55, 60, 70, 80, 90, 105]) if direction == D.DEPARTURE else None
+        delay, reason = delay_for(rng, _delay(rng, airline), sched.hour, LATENESS[airline], obs, turnaround)
         actual = sched + timedelta(minutes=delay)
         cancelled = rng.random() < 0.025
         estimated = actual if delay else None
@@ -159,14 +167,20 @@ def build_day(day: date, now: datetime, gates, rng) -> list[Flight]:
             status = FS.SCHEDULED
             estimated = None  # not yet known for future on-time flights
 
-        flights.append(Flight(
+        flight = Flight(
             flight_number=number, airline=airline, direction=direction,
             origin=other if direction == D.ARRIVAL else HOME,
             destination=HOME if direction == D.ARRIVAL else other,
             scheduled_time=sched, estimated_time=estimated, status=status,
             gate_id=None if cancelled else allocator.assign(estimated or sched, direction, rng),
+            delay_reason=reason if status in (FS.DEPARTED, FS.ARRIVED, FS.DELAYED) else None,
             created_at=sched - timedelta(days=7), updated_at=min(actual, now),
-        ))
+        )
+        movements = per_hour.get(sched.hour, 0) + per_hour.get((sched.hour + 1) % 24, 0)
+        fill_ops(flight, rng, obs, movements, turnaround)
+        if status not in (FS.DEPARTED, FS.ARRIVED):
+            flight.taxi_minutes = None  # not flown yet
+        flights.append(flight)
     return flights
 
 
@@ -219,8 +233,11 @@ def seed(db):
     todays: list[Flight] = []
     for offset in range(HISTORY_DAYS, -1, -1):
         day = today - timedelta(days=offset)
-        flights = build_day(day, now, gates, rng)
+        weather = weather_day(day, now, rng)
+        flights = build_day(day, now, gates, rng, weather)
+        db.add_all(weather)
         db.add_all(flights)
+        db.add_all(queue_day(day, flights, now, rng))
         db.flush()
         if offset == 0:
             todays = flights

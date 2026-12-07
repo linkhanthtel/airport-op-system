@@ -1,10 +1,10 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String
+from sqlalchemy import DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin
-from app.models.enums import db_enum, FlightDirection, FlightStatus
+from app.models.enums import db_enum, DelayReason, FlightDirection, FlightStatus
 from app.models.gate import Gate
 
 
@@ -27,6 +27,17 @@ class Flight(TimestampMixin, Base):
     gate_id: Mapped[int | None] = mapped_column(
         ForeignKey("gates.id", ondelete="SET NULL"), index=True
     )
+
+    # Operational detail (optional; filled in as the flight progresses).
+    aircraft_type: Mapped[str | None] = mapped_column(String(12))
+    seats: Mapped[int | None] = mapped_column(Integer)
+    passengers: Mapped[int | None] = mapped_column(Integer)
+    bags: Mapped[int | None] = mapped_column(Integer)
+    runway: Mapped[str | None] = mapped_column(String(4))
+    taxi_minutes: Mapped[int | None] = mapped_column(Integer)
+    # Departures: minutes the aircraft spent on the ground before this flight.
+    turnaround_minutes: Mapped[int | None] = mapped_column(Integer)
+    delay_reason: Mapped[DelayReason | None] = mapped_column(db_enum(DelayReason))
 
     gate: Mapped[Gate | None] = relationship(lazy="joined")
 

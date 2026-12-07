@@ -74,6 +74,24 @@ class IncidentStatus(StrEnum):
     RESOLVED = "resolved"
 
 
+class DelayReason(StrEnum):
+    """Primary cause of a delay, grouped the way IATA delay codes are."""
+    AIRLINE = "airline"            # airline operations, crew
+    TECHNICAL = "technical"        # aircraft defect
+    HANDLING = "handling"          # ground handling, short turnaround
+    PASSENGER = "passenger"        # late passengers, baggage loading
+    WEATHER = "weather"
+    ATC = "atc"                    # air traffic flow restrictions
+    AIRPORT = "airport"            # airport facilities, gates, runway
+    REACTIONARY = "reactionary"    # late inbound aircraft
+
+
+class Checkpoint(StrEnum):
+    CHECK_IN = "check_in"
+    SECURITY = "security"
+    IMMIGRATION = "immigration"
+
+
 class NotificationSeverity(StrEnum):
     INFO = "info"
     WARNING = "warning"

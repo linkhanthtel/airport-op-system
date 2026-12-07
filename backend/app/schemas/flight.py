@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.models.enums import FlightDirection, FlightStatus
+from app.models.enums import DelayReason, FlightDirection, FlightStatus
 from app.schemas.common import GateRef, ORMModel
 
 
@@ -16,6 +16,14 @@ class FlightBase(BaseModel):
     estimated_time: datetime | None = None
     status: FlightStatus = FlightStatus.SCHEDULED
     gate_id: int | None = None
+    aircraft_type: str | None = Field(default=None, max_length=12)
+    seats: int | None = Field(default=None, ge=0, le=900)
+    passengers: int | None = Field(default=None, ge=0, le=900)
+    bags: int | None = Field(default=None, ge=0, le=3000)
+    runway: str | None = Field(default=None, max_length=4)
+    taxi_minutes: int | None = Field(default=None, ge=0, le=180)
+    turnaround_minutes: int | None = Field(default=None, ge=0, le=1440)
+    delay_reason: DelayReason | None = None
 
     @field_validator("flight_number")
     @classmethod
@@ -37,6 +45,14 @@ class FlightUpdate(BaseModel):
     estimated_time: datetime | None = None
     status: FlightStatus | None = None
     gate_id: int | None = None
+    aircraft_type: str | None = Field(default=None, max_length=12)
+    seats: int | None = Field(default=None, ge=0, le=900)
+    passengers: int | None = Field(default=None, ge=0, le=900)
+    bags: int | None = Field(default=None, ge=0, le=3000)
+    runway: str | None = Field(default=None, max_length=4)
+    taxi_minutes: int | None = Field(default=None, ge=0, le=180)
+    turnaround_minutes: int | None = Field(default=None, ge=0, le=1440)
+    delay_reason: DelayReason | None = None
 
     @field_validator("flight_number")
     @classmethod

@@ -6,10 +6,11 @@ import { useWidth } from './useWidth'
 /**
  * Line chart with a crosshair that snaps to the nearest x. Nulls break the line.
  * series: [{ key, label, color }]. area: soft 10% wash under a single series.
+ * refLines: [{ value, label }] dashed horizontal lines, e.g. a target.
  */
 export default function LineChart({
   data, xLabel, series, height = 200, yMax, formatValue = (v) => fmtNumber(v, 1),
-  tooltipTitle = xLabel, area = false, endLabel = true, ariaLabel,
+  tooltipTitle = xLabel, area = false, endLabel = true, ariaLabel, refLines = [],
 }) {
   const [ref, width] = useWidth()
   const [hover, setHover] = useState(null)
@@ -18,7 +19,7 @@ export default function LineChart({
   const ih = height
   const n = data.length
   const all = data.flatMap((d) => series.map((s) => d[s.key])).filter((v) => v !== null && v !== undefined)
-  const { max, ticks } = niceScale(yMax ?? Math.max(...all, 0))
+  const { max, ticks } = niceScale(yMax ?? Math.max(...all, ...refLines.map((r) => r.value), 0))
   const x = (i) => (n <= 1 ? iw / 2 : (i / (n - 1)) * iw)
   const y = (v) => ih - (v / max) * ih
   const labelEvery = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(iw / 56))))
@@ -59,13 +60,19 @@ export default function LineChart({
             {ticks.map((t) => (
               <g key={t}>
                 <line x1={0} x2={iw} y1={y(t)} y2={y(t)} stroke={t === 0 ? INK.axis : INK.grid} />
-                <text x={-6} y={y(t)} dy="0.32em" textAnchor="end" fontSize={11} fill={INK.secondary} className="tabular-nums">{fmtNumber(t)}</text>
+                <text x={-6} y={y(t)} dy="0.32em" textAnchor="end" fontSize={11} fill={INK.secondary} className="tabular-nums">{fmtNumber(t, 1)}</text>
               </g>
             ))}
             {data.map((d, i) => ((i % labelEvery === 0 && n - 1 - i >= labelEvery) || i === n - 1) && (
               <text key={i} x={x(i)} y={ih + 16} textAnchor={i === n - 1 && n > 1 ? 'end' : i === 0 ? 'start' : 'middle'} fontSize={11} fill={INK.secondary}>
                 {xLabel(d, i)}
               </text>
+            ))}
+            {refLines.map((r) => (
+              <g key={`ref${r.value}${r.label}`} pointerEvents="none">
+                <line x1={0} x2={iw} y1={y(r.value)} y2={y(r.value)} stroke={INK.primary} strokeDasharray="4 3" strokeOpacity={0.6} />
+                <text x={4} y={y(r.value) - 5} fontSize={11} fill={INK.primary} stroke={INK.surface} strokeWidth={3} style={{ paintOrder: 'stroke' }}>{r.label}</text>
+              </g>
             ))}
             {area && series.length === 1 && <path d={areaFor(series[0].key)} fill={series[0].color} fillOpacity={0.1} />}
             {series.map((s) => (

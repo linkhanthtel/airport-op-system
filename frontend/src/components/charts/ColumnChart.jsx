@@ -17,7 +17,7 @@ function columnPath(x, y, w, h, r = 4) {
  */
 export default function ColumnChart({
   data, xLabel, series, stacked = false, height = 200, formatValue = (v) => fmtNumber(v),
-  tooltipTitle = xLabel, highlight, ariaLabel, labelWidth = 34,
+  tooltipTitle = xLabel, highlight, ariaLabel, labelWidth = 34, refLines = [],
 }) {
   const [ref, width] = useWidth()
   const [hover, setHover] = useState(null)
@@ -27,7 +27,7 @@ export default function ColumnChart({
   const n = data.length
   const values = (d) => series.map((s) => d[s.key] ?? 0)
   const tops = data.map((d) => (stacked ? values(d).reduce((a, b) => a + b, 0) : Math.max(...values(d))))
-  const { max, ticks } = niceScale(Math.max(...tops, 0))
+  const { max, ticks } = niceScale(Math.max(...tops, ...refLines.map((r) => r.value), 0))
   const y = (v) => ih - (v / max) * ih
   const band = n ? iw / n : 0
   const GAP = 2
@@ -76,6 +76,12 @@ export default function ColumnChart({
               }
               return <g key={i}>{marks}</g>
             })}
+            {refLines.map((r) => (
+              <g key={`ref${r.value}${r.label}`} pointerEvents="none">
+                <line x1={0} x2={iw} y1={y(r.value)} y2={y(r.value)} stroke={INK.primary} strokeDasharray="4 3" strokeOpacity={0.6} />
+                <text x={4} y={y(r.value) - 5} fontSize={11} fill={INK.primary} stroke={INK.surface} strokeWidth={3} style={{ paintOrder: 'stroke' }}>{r.label}</text>
+              </g>
+            ))}
             {data.map((d, i) =>
               (i % labelEvery === 0 && (highlight === undefined || Math.abs(i - highlight) >= labelEvery)) || i === highlight ? (
                 <text

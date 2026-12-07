@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../api/client'
-import { change, useAnalyticsSummary, useAnalyticsToday } from '../api/analytics'
+import { change, useAnalyticsSummary, useAnalyticsToday, useConditionsNow } from '../api/analytics'
 import ChartCard from '../components/charts/ChartCard'
 import ColumnChart from '../components/charts/ColumnChart'
 import Legend from '../components/charts/Legend'
@@ -11,9 +11,10 @@ import StatTile from '../components/charts/StatTile'
 import { SERIES } from '../components/charts/theme'
 import { useAIStatus, useOpsBrief } from '../api/ai'
 import Badge from '../components/Badge'
+import WeatherReadout from '../components/WeatherReadout'
 import { DirectionTag, FlightTime } from '../components/FlightBits'
 import { PageHeader } from '../components/ui'
-import { fmtDay, fmtTime, hourLabel, labelize } from '../lib/format'
+import { fmtDateTime, fmtDay, fmtTime, hourLabel, labelize } from '../lib/format'
 
 const LiveMiniMap = lazy(() => import('../components/map/LiveMiniMap'))
 
@@ -128,6 +129,41 @@ function PerformanceRow() {
   )
 }
 
+const CHECKPOINTS = [['check_in', 'Check-in'], ['security', 'Security'], ['immigration', 'Immigration']]
+
+/** Weather, runway in use and checkpoint queues, from the latest readings. */
+function ConditionsNow() {
+  const q = useConditionsNow()
+  if (!q.data) return null
+  const { weather, runway_in_use: runway, queues } = q.data
+  const rows = CHECKPOINTS.filter(([key]) => queues[key]).map(([key, label]) => {
+    const r = queues[key]
+    return {
+      label, pct: (r.wait_minutes / r.target) * 100, display: `${r.wait_minutes} min`,
+      detail: `Target ${r.target} min, measured ${fmtTime(r.measured_at)}`,
+    }
+  })
+  return (
+    <div className="mt-6 grid gap-6 xl:grid-cols-5">
+      <section className="card min-w-0 p-4 sm:p-5 xl:col-span-3">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-medium">Conditions now</h2>
+          {weather && <span className="text-sm text-slate-500">Observed {fmtDateTime(weather.observed_at)}</span>}
+        </div>
+        <WeatherReadout w={weather} runway={runway} className="sm:grid-cols-4" />
+        <Link to="/analytics?tab=airside" className="mt-4 inline-block text-sm text-brand-700 hover:underline">Airside analytics</Link>
+      </section>
+      <section className="card min-w-0 p-4 sm:p-5 xl:col-span-2">
+        <h2 className="mb-3 font-medium">Queue waits</h2>
+        {rows.length
+          ? <MeterList rows={rows} warnAt={80} criticalAt={100} levelText={{ warning: 'Near target', critical: 'Over target' }} className="" />
+          : <p className="text-sm text-slate-500">No queue readings recorded.</p>}
+        <Link to="/analytics?tab=terminal" className="mt-4 inline-block text-sm text-brand-700 hover:underline">Terminal analytics</Link>
+      </section>
+    </div>
+  )
+}
+
 /** Today's movements by hour and gate utilisation. */
 function TodayCharts() {
   const q = useAnalyticsToday()
@@ -201,6 +237,8 @@ export default function DashboardPage() {
         <Stat label="Staff on shift" value={d.staff_on_shift_now} hint="right now" to="/staff" />
         <Stat label="Open incidents" value={d.open_incidents} hint={d.incidents_by_priority.critical ? `${d.incidents_by_priority.critical} critical` : 'none critical'} to="/incidents" tone={d.incidents_by_priority.critical ? 'text-rose-700' : 'text-slate-900'} />
       </div>
+
+      <ConditionsNow />
 
       <PerformanceRow />
 

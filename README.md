@@ -60,6 +60,7 @@ Compose starts three services:
 - **Dashboard**
   - Live KPIs, today's flights by status, upcoming flights and open incidents.
   - The last 7 days at a glance: on-time rate, average delay, flight count and time to resolve incidents. Each tile has a sparkline and the change versus the 7 days before.
+  - Conditions now: the latest weather (wind, visibility, cloud base, temperature, QNH), the runway in use, and check-in, security and immigration waits against their targets.
   - Today's arrivals and departures by hour, and the busiest gates.
   - An AI-written shift briefing.
 - **Analytics**
@@ -67,6 +68,12 @@ Compose starts three services:
   - KPI tiles: flights, on-time rate, average delay, cancellations, incidents reported and time to resolve. Each tile shows its trend and the change versus the previous period.
   - Charts: daily flights by outcome, on-time rate, delay by airline, delay by hour of day, busiest routes, incidents per day, and incidents by category.
   - Every chart has a hover tooltip, a table view and CSV export.
+  - Tabs, each with KPI tiles and bar, line, histogram and scatter charts. The tab and period are kept in the URL.
+    - **Overview:** the charts above.
+    - **Flights and delays:** delay distribution, minutes lost by delay cause, delay against scheduled time of day (scatter), turnaround time against departure delay (scatter with trend line), and delay by day of week.
+    - **Passengers:** passengers per day and by hour, load factor by airline, aircraft types, and passengers against checked bags (scatter).
+    - **Airside:** latest weather, movements by hour, taxi times, runway use, traffic against taxi-out time (scatter), wind and visibility over 72 hours, wind against delay (scatter), and hours by weather condition.
+    - **Terminal:** checkpoint waits through the day and daily worst wait against targets, a wait histogram, and passengers per hour against wait (scatter).
 - **Route map**
   - **A 3D globe of the route network.**
     - The view flies in from space and is seen at a tilt, so the Earth's curve shows.
@@ -146,7 +153,12 @@ The interface uses text labels, with no emoji. The only icon-like shapes are the
   - Amounts use a single-hue blue scale.
   - Status colors are only used where they mean better or worse, and that meaning is always written out as well.
   - Every chart has a legend or title naming what it shows, a hover and keyboard tooltip, and a table view.
-- **Demo data:** `python -m scripts.seed --reset` generates 30 days of flight and incident history so the trends have data.
+- **Operational insights:** `/api/insights/{flights|passengers|airside|terminal}?days=N` and `/api/insights/now`, computed in `app/services/insights.py`.
+  - Flights carry optional ops fields: aircraft type, seats, passengers, bags, runway, taxi minutes, turnaround minutes and an IATA-style delay cause.
+  - Hourly weather observations and checkpoint queue samples are stored in their own tables. They can be recorded with `POST /api/weather` and `POST /api/queues` (for example, from a METAR feed or queue sensors).
+  - The runway in use is derived from the wind: runway 03 or 21, whichever gives a headwind.
+  - Scatter plots show at most 1,500 points. Trend lines are least-squares fits; the correlation is written in words under the chart.
+- **Demo data:** `python -m scripts.seed --reset` generates 30 days of flight and incident history, with weather and queue readings, so the trends have data. The demo data is correlated: storms cause weather delays and longer taxi times, short turnarounds cause handling delays, and busy hours make queues longer.
 
 ### Live updates
 
@@ -209,10 +221,11 @@ backend/app/
   models/      SQLAlchemy models and enums
   schemas/     Pydantic request/response models
   services/    scheduling rules, notifications, channels, automation, ai,
-               analytics, airports (coordinates), network (route map data)
+               analytics, insights (ops statistics), airports (coordinates),
+               network (route map data)
   realtime/    in-process broker, commit hooks, WebSocket endpoint
-  api/routes/  auth, dashboard, analytics, map, flights, gates, staff,
-               incidents, notifications, automation, ai
+  api/routes/  auth, dashboard, analytics, insights, observations (weather,
+               queues), map, flights, gates, staff, incidents, notifications, automation, ai
 frontend/src/
   api/         fetch client, React Query hooks, AI hooks
   live/        WebSocket provider (live updates and alert pop-ups)
