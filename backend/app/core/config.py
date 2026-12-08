@@ -43,17 +43,38 @@ class Settings(BaseSettings):
     alert_email_from: str | None = None
     alert_email_to: list[str] = []
 
-    # --- AI (Claude) --------------------------------------------------------
+    # --- AI ---------------------------------------------------------------
+    # "auto" uses Claude when ANTHROPIC_API_KEY is set, otherwise the free
+    # Hugging Face demo model when HF_TOKEN is set, otherwise AI is off.
+    ai_provider: Literal["auto", "anthropic", "huggingface", "off"] = "auto"
     anthropic_api_key: str | None = None
     ai_model: str = "claude-opus-5-5"
+    # Demo provider: an open model through Hugging Face Inference Providers
+    # (OpenAI-compatible router). A free account token covers light use.
+    hf_token: str | None = None
+    hf_model: str = "openai/gpt-oss-20b"
+    hf_base_url: str = "https://router.huggingface.co/v1"
 
     @property
     def is_sqlite(self) -> bool:
         return self.database_url.startswith("sqlite")
 
     @property
+    def active_ai_provider(self) -> str | None:
+        """Which AI backend serves requests right now, or None when AI is off."""
+        if self.ai_provider in ("auto", "anthropic") and self.anthropic_api_key:
+            return "anthropic"
+        if self.ai_provider in ("auto", "huggingface") and self.hf_token:
+            return "huggingface"
+        return None
+
+    @property
+    def active_ai_model(self) -> str | None:
+        return {"anthropic": self.ai_model, "huggingface": self.hf_model}.get(self.active_ai_provider)
+
+    @property
     def ai_enabled(self) -> bool:
-        return bool(self.anthropic_api_key)
+        return self.active_ai_provider is not None
 
 
 @lru_cache

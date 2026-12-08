@@ -87,7 +87,7 @@ The Dashboard is the first page you see. It answers the question *"What is happe
 6. **Busiest gates, today** shows how much of the day each gate is occupied.
 7. **In the air now** is a small globe showing aircraft currently flying to or from the airport, with a list of the flights next to land.
 8. **Today's flights by status** is a single bar split into scheduled, delayed, boarding, departed, arrived and cancelled.
-9. **Shift briefing.** Press **Generate briefing** for a short written summary of the situation, the main risks and suggested actions. It is produced by AI, so check it before acting on it. If the button is unavailable, AI features are switched off on the server.
+9. **Shift briefing.** Press **Generate briefing** for a short written summary of the situation, the main risks and suggested actions. It is produced by AI, so check it before acting on it. If the button is unavailable, AI features are switched off on the server. A note under the title says which AI wrote it. *Demo model* means a free trial model is in use until the main AI (Claude) is connected; its briefings are less reliable.
 10. **Upcoming movements and open incidents** are the next flights and the problems still being worked on.
 
 ## 5. Flights
@@ -348,6 +348,9 @@ Deleting records and managing users are for administrators only. Ask an administ
 
 **Generate briefing or Suggest with AI is greyed out.**
 AI features are switched off on the server. Everything else works normally.
+
+**The briefing says "Demo model".**
+The airport is using a free trial AI model until the main one (Claude) is connected. Its answers are less reliable, so check them carefully.
 
 **The numbers look wrong.**
 Check the period selected at the top of Analytics. Today's figures only count flights that have already operated. Use **Show table** to see the exact numbers behind any chart.

@@ -7,7 +7,7 @@ Airport operations console covering flights, gates and stands, staff and shifts,
 | Frontend | React 19 (JavaScript), Vite, React Router, TanStack Query, Tailwind CSS v4 |
 | Backend  | FastAPI, SQLAlchemy 2.0, Alembic, Pydantic v2, JWT auth (PyJWT, bcrypt)    |
 | Database | SQLite for local development; PostgreSQL in Docker or production          |
-| AI       | Claude (`claude-opus-5-5`) through the Anthropic Python SDK               |
+| AI       | Claude (`claude-opus-5-5`) through the Anthropic Python SDK; a free Hugging Face model as a demo stand-in |
 
 For a plain-language guide to every page and everyday routines, see the [user guide](docs/USER_GUIDE.md).
 
@@ -19,7 +19,7 @@ For a plain-language guide to every page and everyday routines, see the [user gu
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env            # then set SECRET_KEY
+cp .env.example .env            # then set SECRET_KEY (and optionally HF_TOKEN or ANTHROPIC_API_KEY for AI)
 alembic upgrade head
 python -m scripts.seed          # demo data; add --reset to start over
 uvicorn app.main:app --reload
@@ -34,6 +34,8 @@ npm run dev
 ```
 
 In development, Vite forwards `/api` requests and the WebSocket connection to the backend on port 8000.
+
+**AI features (optional):** without any key they are switched off. For a free demo, set `HF_TOKEN` in `backend/.env`; see [AI](#ai) for how to get one.
 
 **Demo logins**
 
@@ -64,7 +66,7 @@ Compose starts three services:
   - The last 7 days at a glance: on-time rate, average delay, flight count and time to resolve incidents. Each tile has a sparkline and the change versus the 7 days before.
   - Conditions now: the latest weather (wind, visibility, cloud base, temperature, QNH), the runway in use, and check-in, security and immigration waits against their targets.
   - Today's arrivals and departures by hour, and the busiest gates.
-  - An AI-written shift briefing.
+  - An AI-written shift briefing (Claude, or the labelled Hugging Face demo model until a Claude key is set).
 - **Analytics**
   - Choose a period of 7, 14, 30 or 90 days.
   - KPI tiles: flights, on-time rate, average delay, cancellations, incidents reported and time to resolve. Each tile shows its trend and the change versus the previous period.
@@ -203,7 +205,19 @@ The rules run every `AUTOMATION_INTERVAL_SECONDS`. Each rule de-duplicates its a
 
 ### AI
 
-Set `ANTHROPIC_API_KEY` on the server to enable the AI features. Without a key, they are hidden or disabled.
+Claude is the AI backend. Until you have an Anthropic key, a free open model on Hugging Face can stand in for demos.
+
+| Setting | Backend used |
+|---|---|
+| `ANTHROPIC_API_KEY` set | Claude (`AI_MODEL`, by default `claude-opus-5-5`) |
+| Only `HF_TOKEN` set | Demo model on Hugging Face (`HF_MODEL`, by default `openai/gpt-oss-20b`) |
+| Neither | AI features are hidden or disabled |
+
+`AI_PROVIDER` (`auto`, `anthropic`, `huggingface` or `off`) forces a choice; `auto` prefers Claude whenever its key is set, so adding the key later switches over with no other change.
+
+**Demo model setup:** create a free account at huggingface.co, then an access token under Settings, Access Tokens, with the "Make calls to Inference Providers" permission. Put it in `backend/.env` as `HF_TOKEN=...` and restart the API. Free accounts get a small monthly credit; when it runs out, requests return "Free Hugging Face credits are used up for this month". The demo model's answers go through the same schema check as Claude's, but small open models are less reliable, so the app labels them as demo output.
+
+Claude details:
 
 - **Model:** `AI_MODEL`, by default `claude-opus-5-5`.
 - **Responses:** Claude returns JSON that must match a defined schema, and the server checks it.

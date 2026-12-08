@@ -9,7 +9,7 @@ import Legend from '../components/charts/Legend'
 import MeterList from '../components/charts/MeterList'
 import StatTile from '../components/charts/StatTile'
 import { SERIES } from '../components/charts/theme'
-import { useAIStatus, useOpsBrief } from '../api/ai'
+import { aiSourceLabel, useAIStatus, useOpsBrief } from '../api/ai'
 import Badge from '../components/Badge'
 import WeatherReadout from '../components/WeatherReadout'
 import { DirectionTag, FlightTime } from '../components/FlightBits'
@@ -57,6 +57,7 @@ function ShiftBriefing() {
         <div>
           <h2 className="font-medium">Shift briefing</h2>
           <p className="text-sm text-slate-500">AI summary of flights, gates, staffing, incidents and open alerts.</p>
+          {enabled && <p className="mt-0.5 text-xs text-slate-400">Written by {aiSourceLabel(status.data)}</p>}
         </div>
         <button className="btn-primary" disabled={!enabled || brief.isPending} onClick={() => brief.mutate()}>
           {brief.isPending ? 'Generating…' : b ? 'Regenerate' : 'Generate briefing'}
@@ -64,7 +65,7 @@ function ShiftBriefing() {
       </div>
       {status.data && !enabled && (
         <p className="mt-3 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-600">
-          AI features are off. Set ANTHROPIC_API_KEY on the server to enable them.
+          AI features are off. Set ANTHROPIC_API_KEY for Claude, or HF_TOKEN for the free Hugging Face demo model, on the server to enable them.
         </p>
       )}
       {brief.isError && <p className="mt-3 rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700">{brief.error.message}</p>}
@@ -78,7 +79,7 @@ function ShiftBriefing() {
             <BriefList title="Risks" items={b.risks} />
             <BriefList title="Recommended actions" items={b.recommended_actions} />
           </div>
-          <p className="text-xs text-slate-400">Generated at {fmtTime(b.generated_at)}. AI output: verify before acting.</p>
+          <p className="text-xs text-slate-400">Generated at {fmtTime(b.generated_at)}. AI output: verify before acting.{status.data?.demo && ' Demo model: answers are less reliable than Claude.'}</p>
         </div>
       )}
     </div>

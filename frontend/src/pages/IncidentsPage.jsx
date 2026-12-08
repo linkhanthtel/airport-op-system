@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAIStatus, useTriage } from '../api/ai'
+import { aiSourceLabel, useAIStatus, useTriage } from '../api/ai'
 import { useAnalyticsSummary } from '../api/analytics'
 import StatTile from '../components/charts/StatTile'
 import { useList, useResourceMutations } from '../api/hooks'
@@ -58,7 +58,7 @@ function AITriage({ values, patch }) {
                 .filter(Boolean).join('\n'),
             })}
           >Add next steps to description</button>
-          <p className="text-xs text-slate-500">AI suggestion. Review before saving.</p>
+          <p className="text-xs text-slate-500">AI suggestion from {aiSourceLabel(status.data)}. Review before saving.</p>
         </div>
       )}
     </div>

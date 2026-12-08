@@ -148,7 +148,8 @@ def fake_ai(monkeypatch):
 
 
 def test_ai_disabled_without_key(client, operator_headers):
-    assert client.get("/api/ai/status", headers=operator_headers).json() == {"enabled": False, "model": None}
+    assert client.get("/api/ai/status", headers=operator_headers).json() == {
+        "enabled": False, "model": None, "provider": None, "demo": False}
     r = client.post("/api/ai/incidents/triage", json={"title": "Smoke in hall"}, headers=operator_headers)
     assert r.status_code == 503
 
@@ -182,3 +183,69 @@ def test_ai_ops_brief(client, operator_headers, fake_ai):
     r = client.post("/api/ai/ops-brief", headers=operator_headers)
     assert r.status_code == 200 and r.json()["headline"] == "Quiet"
     assert "operations_snapshot" in messages.calls[0]["messages"][0]["content"]
+
+
+class FakeHF:
+    """Stands in for httpx.post against the Hugging Face router."""
+
+    def __init__(self, replies):
+        self.replies = list(replies)
+        self.calls = []
+
+    def __call__(self, url, json=None, headers=None, timeout=None):
+        self.calls.append({"url": url, "json": json, "headers": headers})
+        status_code, body = self.replies.pop(0)
+        return SimpleNamespace(status_code=status_code, text=body if isinstance(body, str) else "",
+                               json=lambda: body)
+
+
+def _hf_reply(content, finish="stop"):
+    return 200, {"choices": [{"message": {"content": content}, "finish_reason": finish}]}
+
+
+@pytest.fixture
+def fake_hf(monkeypatch):
+    def install(*replies):
+        fake = FakeHF(replies)
+        monkeypatch.setattr(settings, "hf_token", "hf_test")
+        monkeypatch.setattr(ai.httpx, "post", fake)
+        return fake
+    return install
+
+
+def test_hf_demo_status_and_triage(client, operator_headers, fake_hf):
+    # Capitalised enums wrapped in a code fence: normalised and parsed.
+    fake = fake_hf(_hf_reply('```json\n{"category": "Safety", "priority": "High", "summary": "Smoke.", '
+                             '"recommended_actions": ["Evacuate"], "rationale": "Risk."}\n```'))
+    s = client.get("/api/ai/status", headers=operator_headers).json()
+    assert s == {"enabled": True, "model": "openai/gpt-oss-20b", "provider": "huggingface", "demo": True}
+    r = client.post("/api/ai/incidents/triage", json={"title": "Smoke in hall B"}, headers=operator_headers)
+    assert r.status_code == 200 and r.json()["priority"] == "high" and r.json()["category"] == "safety"
+    call = fake.calls[0]
+    assert call["url"].endswith("/chat/completions") and call["headers"]["Authorization"] == "Bearer hf_test"
+    assert call["json"]["response_format"]["type"] == "json_schema"
+    assert "Smoke in hall B" in call["json"]["messages"][1]["content"]
+
+
+def test_hf_retries_without_schema_and_maps_errors(client, operator_headers, fake_hf):
+    fake = fake_hf((400, "response_format is not supported"),
+                   _hf_reply('{"headline": "Quiet", "situation": "Normal.", "risks": [], "recommended_actions": []}'))
+    r = client.post("/api/ai/ops-brief", headers=operator_headers)
+    assert r.status_code == 200 and r.json()["headline"] == "Quiet"
+    assert "response_format" not in fake.calls[1]["json"]
+
+    fake_hf((402, "payment required"))
+    assert client.post("/api/ai/ops-brief", headers=operator_headers).status_code == 429
+    fake_hf((401, "bad token"))
+    assert client.post("/api/ai/ops-brief", headers=operator_headers).status_code == 503
+    fake_hf(_hf_reply("not json at all"))
+    assert client.post("/api/ai/ops-brief", headers=operator_headers).status_code == 502
+
+
+def test_claude_preferred_over_hf_when_both_set(client, operator_headers, fake_ai, monkeypatch):
+    monkeypatch.setattr(settings, "hf_token", "hf_test")
+    fake_ai({"headline": "Quiet", "situation": "All normal.", "risks": [], "recommended_actions": []})
+    s = client.get("/api/ai/status", headers=operator_headers).json()
+    assert s["provider"] == "anthropic" and s["demo"] is False
+    monkeypatch.setattr(settings, "ai_provider", "huggingface")
+    assert client.get("/api/ai/status", headers=operator_headers).json()["provider"] == "huggingface"

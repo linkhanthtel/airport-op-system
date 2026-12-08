@@ -15,3 +15,9 @@ export function useTriage() {
 export function useOpsBrief() {
   return useMutation({ mutationFn: () => api('/ai/ops-brief', { method: 'POST' }) })
 }
+
+/** Short description of the AI backend for labels, e.g. "Demo model (openai/gpt-oss-20b, Hugging Face)". */
+export function aiSourceLabel(status) {
+  if (!status?.enabled) return null
+  return status.demo ? `Demo model (${status.model}, Hugging Face)` : `Claude (${status.model})`
+}

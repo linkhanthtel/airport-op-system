@@ -16,6 +16,8 @@ router = APIRouter(prefix="/ai", tags=["ai"])
 class AIStatus(BaseModel):
     enabled: bool
     model: str | None
+    provider: str | None = None  # "anthropic" or "huggingface"
+    demo: bool = False           # True for the free Hugging Face demo model
 
 
 class TriageRequest(BaseModel):
@@ -29,7 +31,11 @@ class OpsBriefResponse(ai.OpsBrief):
 
 @router.get("/status", response_model=AIStatus)
 def ai_status(_: CurrentUser):
-    return AIStatus(enabled=settings.ai_enabled, model=settings.ai_model if settings.ai_enabled else None)
+    provider = settings.active_ai_provider
+    return AIStatus(
+        enabled=provider is not None, model=settings.active_ai_model,
+        provider=provider, demo=provider == "huggingface",
+    )
 
 
 @router.post("/incidents/triage", response_model=ai.TriageResult)

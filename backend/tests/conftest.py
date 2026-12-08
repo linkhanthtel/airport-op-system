@@ -3,6 +3,8 @@ import os
 # Configure before the app (and its settings) are imported.
 os.environ["AUTOMATION_ENABLED"] = "false"
 os.environ["ANTHROPIC_API_KEY"] = ""
+os.environ["HF_TOKEN"] = ""
+os.environ["AI_PROVIDER"] = "auto"
 os.environ["SLACK_WEBHOOK_URL"] = ""
 os.environ["SMTP_HOST"] = ""
 
